@@ -17,6 +17,11 @@ No account, no server, no tracking. Everything lives on your device.
   confidence and a distinguishing feature. Tap one to fill the species;
   nothing is saved without your tap. Suggestion only — always check
   before keeping or eating a fish.
+- **Contribute catch photos (opt-in)** — help train FISHR's own offline
+  fish ID model (fishr-id). Pick saved catch photos, check the species,
+  consent to CC-BY 4.0, and share/download a contribution pack. GPS, spot
+  names and date caught are never included; photos are re-encoded to strip
+  EXIF metadata. Nothing is uploaded by FISHR itself.
 - **Log catch** — photo (auto-shrunk to max 1024 px JPEG before saving),
   searchable list of ~60 Atlantic/Canary species, weight/length,
   kept/released toggle, editable date/time, GPS location (with manual

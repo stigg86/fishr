@@ -92,6 +92,27 @@ a{color:var(--accent);font-weight:600}
 .id-plate .conf{float:right;background:var(--accent-soft);color:var(--accent-dark);border-radius:999px;padding:3px 10px;font-weight:700;font-size:14px}
 .id-plate .why{display:block;clear:both;color:var(--muted);font-weight:400;margin-top:5px;line-height:1.45;font-size:14px}
 .key-row{display:flex;gap:10px}.key-row input{flex:1}.key-row button{flex:0 0 auto}
+
+.contrib-prompt{background:var(--accent-soft);border:1px solid #cfe3dd;border-radius:14px;padding:16px;margin-top:14px}
+.contrib-prompt p{margin:0 0 12px;font-size:15px;line-height:1.5}
+.modal-backdrop{position:fixed;inset:0;background:rgba(20,32,28,.55);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.modal-sheet{background:var(--surface);width:100%;max-width:660px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.modal-backdrop{align-items:center}.modal-sheet{border-radius:20px}}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.modal-head h2{margin:0;font-size:22px}
+.modal-close{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:999px;background:#edf1ef;font-size:20px;line-height:1}
+.contrib-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.contrib-item{border:1px solid var(--line);border-radius:14px;padding:10px;background:#fff}
+.contrib-item.selected{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.contrib-item img{width:100%;height:110px;object-fit:cover;border-radius:10px;display:block;background:#eef3f1}
+.contrib-item label{margin:10px 0 6px;font-size:13px}
+.contrib-item input[type=text],.contrib-item input[type=number]{padding:10px;font-size:15px}
+.contrib-check{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;margin:10px 0 2px;cursor:pointer}
+.contrib-check input{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+.consent-box{background:#f7f8f7;border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px 0}
+.consent-box p{margin:0 0 10px;font-size:14px;line-height:1.6;color:#33443e}
+.consent-check{display:flex;gap:11px;align-items:flex-start;font-size:15px;font-weight:600;line-height:1.5;cursor:pointer;margin:0}
+.consent-check input{width:24px;height:24px;flex:none;margin-top:1px;accent-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -147,6 +168,13 @@ a{color:var(--accent);font-weight:600}
     <p></p>
     <button type="button" class="btn-primary" id="btn-save">Save catch</button>
     <p class="small">Saving never waits for the network. If conditions can't be fetched (offline, no signal on the rocks), the catch saves anyway and you can stamp it later from the Catches tab.</p>
+    <div class="contrib-prompt hidden" id="contribute-prompt">
+      <p><strong>Help improve fish ID?</strong> You can contribute this photo to the fishr-id training dataset. Location, spot and date caught are never included.</p>
+      <div class="row">
+        <button type="button" class="btn-primary" id="btn-prompt-contribute" style="width:auto">Contribute this catch</button>
+        <button type="button" class="btn-secondary" id="btn-prompt-dismiss">Don't ask again</button>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -203,6 +231,12 @@ a{color:var(--accent);font-weight:600}
     <p class="small" id="key-status">No key saved yet.</p>
     <p class="small"><strong>Privacy:</strong> your key is stored only in this browser on this device. When you tap “Identify this fish”, that catch photo is sent to Google for identification. Nothing is sent unless you tap the button. ID is a suggestion only — always check before keeping or eating a fish.</p>
   </div>
+  <div class="card" id="contribute-card">
+    <h2>Help improve fish ID</h2>
+    <p class="small">FISHR is building its own offline fish identification model (<strong>fishr-id</strong>) so ID works on the rocks with no signal and no API key. It learns from labelled catch photos — dead fish on rocks, in hand, in a tray — exactly the photos divers never take. <strong>Pelagics are needed most</strong> (mackerel, horse mackerel, bonito, amberjack), but every species helps.</p>
+    <p class="small">Contributing is optional and entirely your choice. You pick the photos, check the species, and send a pack to the project. <strong>GPS, spot names and date caught are never included</strong>, and photos are re-encoded so embedded photo metadata (EXIF) is stripped.</p>
+    <button type="button" class="btn-primary" id="btn-open-contribute">Contribute catch photos</button>
+  </div>
   <div class="card">
     <h2>Backup &amp; data</h2>
     <p class="small" id="storage-info">Storage: checking…</p>
@@ -218,6 +252,30 @@ a{color:var(--accent);font-weight:600}
   </div>
 </section>
 </main>
+
+<div class="modal-backdrop hidden" id="contribute-modal" role="dialog" aria-modal="true" aria-labelledby="contribute-title">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h2 id="contribute-title">Contribute catch photos</h2>
+      <button type="button" class="modal-close" id="btn-close-contribute" aria-label="Close">×</button>
+    </div>
+    <p class="small">Pick the catches you'd like to contribute. Check the species is right — correct it if not — and add a length if you know it. Only the photo, species and optional length are sent: <strong>no GPS, no spot name, no date caught</strong>, and each photo is re-encoded to strip embedded metadata (EXIF).</p>
+    <div class="contrib-grid" id="contribute-grid"></div>
+    <div id="contribute-empty"></div>
+    <label for="contribute-credit">Credit name (optional)</label>
+    <input id="contribute-credit" type="text" autocomplete="name" placeholder="FISHR contributor">
+    <div class="consent-box">
+      <p>Contributed photos go into the public <strong>fishr-id</strong> dataset (github.com/stigg86/fishr-id) and are used to train the offline fish ID model.</p>
+      <label class="consent-check" for="contribute-consent"><input type="checkbox" id="contribute-consent"><span>I took these photos and I licence them to the fishr-id project under CC-BY 4.0. They may be published in the public dataset with credit to the name above (or “FISHR contributor” if left blank). I understand I can ask for removal, but copies already downloaded may persist.</span></label>
+    </div>
+    <div id="contribute-status"></div>
+    <button type="button" class="btn-primary" id="btn-contribute-share" disabled>Share contribution pack</button>
+    <p></p>
+    <button type="button" class="btn-secondary" id="btn-contribute-download" style="width:100%" disabled>Download pack instead (JSON)</button>
+    <p class="small">Share opens your phone's share sheet with the photos and a contributions file — send them to the project however you like (message, email, Drive). Download saves one JSON file with the photos inside it, which you can send later. Nothing is uploaded by FISHR itself.</p>
+  </div>
+</div>
+<datalist id="species-datalist"></datalist>
 
 <nav id="tabbar">
   <button data-tab="log" class="on"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>Log</button>
@@ -524,6 +582,7 @@ $("btn-save").addEventListener("click",async()=>{
   catches.unshift(entry);
   if(!saveCatches()){ catches.shift(); return; }
   toast("Catch saved");
+  maybeShowContributePrompt(entry);
   /* reset form */
   currentPhoto=null; previewConditions=null;
   $("catch-photo").classList.add("hidden"); $("photo-placeholder").classList.remove("hidden"); $("btn-identify").classList.add("hidden"); $("id-results").innerHTML="";
@@ -563,6 +622,7 @@ function renderCatches(){
     (c.notes?'<div class="meta">'+esc(c.notes)+"</div>":"")+
     '<div class="actions">'+
       '<button class="btn-secondary btn-small" data-share="'+c.id+'">Share card</button>'+
+      (c.photo?'<button class="btn-secondary btn-small" data-contribute="'+c.id+'">'+(contributedIds().has(c.id)?"Contributed ✓":"Contribute")+'</button>':"")+
       (c.conditionsPending?'<button class="btn-secondary btn-small" data-stamp="'+c.id+'">Stamp conditions</button>':"")+
       '<button class="btn-danger btn-small" data-del="'+c.id+'">Delete</button>'+
     "</div></div></div>").join("");
@@ -575,6 +635,7 @@ function renderCatches(){
   box.querySelectorAll("[data-share]").forEach(b=>b.addEventListener("click",()=>{
     const c=catches.find(x=>x.id===b.dataset.share); if(c) shareCard(c);
   }));
+  box.querySelectorAll("[data-contribute]").forEach(b=>b.addEventListener("click",()=>openContribute(b.dataset.contribute)));
   box.querySelectorAll("[data-stamp]").forEach(b=>b.addEventListener("click",async()=>{
     const c=catches.find(x=>x.id===b.dataset.stamp); if(!c)return;
     b.textContent="Fetching…";
@@ -900,6 +961,210 @@ $("btn-identify").addEventListener("click",async()=>{
   }finally{ btn.disabled=false; btn.textContent="Identify this fish"; }
 });
 refreshKeyUI();
+
+
+/* ---------- contribute catch photos to fishr-id (opt-in, CC-BY 4.0) ---------- */
+const APP_VERSION="fishr-v6";
+const SCIENTIFIC={
+ "Almaco Jack":"Seriola rivoliana","Anglerfish":"Lophius piscatorius","Annular Sea Bream":"Diplodus annularis",
+ "Atlantic Bonito":"Sarda sarda","Atlantic Horse Mackerel":"Trachurus trachurus","Ballan Wrasse":"Labrus bergylta",
+ "Black Bream":"Spondyliosoma cantharus","Blue Runner":"Caranx crysos","Blue Shark":"Prionace glauca",
+ "Blue Whiting":"Micromesistius poutassou","Brown Wrasse":"Labrus merula","Canary Grouper":"Mycteroperca fusca",
+ "Comber":"Serranus cabrilla","Common Cuttlefish":"Sepia officinalis","Common Dentex":"Dentex dentex",
+ "Common Stingray":"Dasyatis pastinaca","Common Cutlassfish":"Trichiurus lepturus","Corkwing Wrasse":"Symphodus melops",
+ "Cunner":"Tautogolabrus adspersus","Dusky Grouper":"Epinephelus marginatus","Edible Crab":"Cancer pagurus",
+ "European Eel":"Anguilla anguilla","European Hake":"Merluccius merluccius","European Lobster":"Homarus gammarus",
+ "European Sea Bass":"Dicentrarchus labrax","Gilt Head Bream":"Sparus aurata","Goldline":"Sarpa salpa",
+ "Greater Amberjack":"Seriola dumerili","Greater Weever":"Trachinus draco","Lesser Amberjack":"Seriola fasciata",
+ "Little Tunny":"Euthynnus alletteratus","Mediterranean Moray":"Muraena helena",
+ "Mediterranean Rainbow Wrasse":"Coris julis","Ocean Sunfish":"Mola mola","Octopus":"Octopus vulgaris",
+ "Peacock Wrasse":"Symphodus tinca","Rainbow Wrasse":"Coris julis","Red Bream":"Pagellus bogaraveo",
+ "Red Mullet":"Mullus barbatus","Red Scorpionfish":"Scorpaena scrofa","Salema":"Sarpa salpa",
+ "Shortfin Mako":"Isurus oxyrinchus","Skipjack Tuna":"Katsuwonus pelamis","Spider Crab":"Maja squinado",
+ "Spiny Dogfish":"Squalus acanthias","Streaked Gurnard":"Chelidonichthys lastoviza",
+ "Striped Red Mullet":"Mullus surmuletus","Swordfish":"Xiphias gladius","Thornback Ray":"Raja clavata",
+ "Thresher Shark":"Alopias vulpinus","Tub Gurnard":"Chelidonichthys lucerna","White Grouper":"Epinephelus aeneus",
+ "White Sea Bream":"Diplodus sargus","Yellow-edged Lyretail":"Variola louti","Yellowtail Amberjack":"Seriola lalandi"
+};
+let contribSelected=new Set(), contribEdits={}, promptCatchId=null;
+function contributedIds(){ return new Set(loadJSON("fishr_contributed_ids",[])); }
+function markContributed(ids){
+  const set=contributedIds(); ids.forEach(id=>set.add(id));
+  try{ localStorage.setItem("fishr_contributed_ids",JSON.stringify([...set])); }catch(e){}
+}
+$("species-datalist").innerHTML=SPECIES.map(s=>'<option value="'+esc(s)+'">').join("");
+
+function maybeShowContributePrompt(entry){
+  const box=$("contribute-prompt");
+  if(!entry.photo||!entry.species||localStorage.getItem("fishr_contribute_prompt_dismissed")||contributedIds().has(entry.id)){
+    box.classList.add("hidden"); return;
+  }
+  promptCatchId=entry.id; box.classList.remove("hidden");
+}
+$("btn-prompt-contribute").addEventListener("click",()=>{
+  $("contribute-prompt").classList.add("hidden"); openContribute(promptCatchId);
+});
+$("btn-prompt-dismiss").addEventListener("click",()=>{
+  localStorage.setItem("fishr_contribute_prompt_dismissed","1");
+  $("contribute-prompt").classList.add("hidden");
+  toast("No problem — you can still contribute from the Licence tab");
+});
+
+function contribSpecies(c){ const e=contribEdits[c.id]; return e&&e.species!==undefined?e.species:(c.species||""); }
+function contribLength(c){ const e=contribEdits[c.id]; return e&&e.length!==undefined?e.length:(c.length||""); }
+function renderContributeGrid(){
+  const grid=$("contribute-grid"), empty=$("contribute-empty");
+  const withPhotos=catches.filter(c=>c.photo);
+  if(!withPhotos.length){
+    grid.innerHTML="";
+    empty.innerHTML='<div class="empty"><span class="big">No catch photos yet</span>Log a catch with a photo first, then come back here to contribute it.</div>';
+    updateContributeButtons(); return;
+  }
+  empty.innerHTML="";
+  const done=contributedIds();
+  grid.innerHTML=withPhotos.map(c=>{
+    const sel=contribSelected.has(c.id);
+    return '<div class="contrib-item'+(sel?" selected":"")+'" data-item="'+c.id+'">'+
+      '<img src="'+c.photo+'" alt="">'+
+      '<label class="contrib-check"><input type="checkbox" data-sel="'+c.id+'"'+(sel?" checked":"")+'> Contribute'+(done.has(c.id)?' <span class="badge rel">sent before</span>':"")+'</label>'+
+      '<label>Species</label><input type="text" list="species-datalist" data-sp="'+c.id+'" value="'+esc(contribSpecies(c))+'" placeholder="Species (required)">'+
+      '<label>Length (cm, optional)</label><input type="number" inputmode="decimal" step="0.5" min="0" data-len="'+c.id+'" value="'+esc(contribLength(c))+'" placeholder="—">'+
+      "</div>";
+  }).join("");
+  grid.querySelectorAll("[data-sel]").forEach(cb=>cb.addEventListener("change",()=>{
+    if(cb.checked)contribSelected.add(cb.dataset.sel); else contribSelected.delete(cb.dataset.sel);
+    cb.closest(".contrib-item").classList.toggle("selected",cb.checked);
+    updateContributeButtons();
+  }));
+  grid.querySelectorAll("[data-sp]").forEach(inp=>inp.addEventListener("input",()=>{
+    contribEdits[inp.dataset.sp]=Object.assign({},contribEdits[inp.dataset.sp],{species:inp.value});
+    updateContributeButtons();
+  }));
+  grid.querySelectorAll("[data-len]").forEach(inp=>inp.addEventListener("input",()=>{
+    contribEdits[inp.dataset.len]=Object.assign({},contribEdits[inp.dataset.len],{length:inp.value});
+  }));
+  updateContributeButtons();
+}
+function contribValid(){
+  if(!contribSelected.size||!$("contribute-consent").checked)return false;
+  return [...contribSelected].every(id=>{
+    const c=catches.find(x=>x.id===id); return c&&contribSpecies(c).trim();
+  });
+}
+function updateContributeButtons(){
+  const ok=contribValid();
+  $("btn-contribute-share").disabled=!ok;
+  $("btn-contribute-download").disabled=!ok;
+  const n=contribSelected.size;
+  $("btn-contribute-share").textContent=n?("Share contribution pack ("+n+" photo"+(n===1?"":"s")+")"):"Share contribution pack";
+}
+$("contribute-consent").addEventListener("change",updateContributeButtons);
+function openContribute(preselectId){
+  contribSelected=new Set(preselectId?[preselectId]:[]);
+  $("contribute-consent").checked=false; /* never pre-ticked, reset every open */
+  $("contribute-status").innerHTML="";
+  renderContributeGrid();
+  $("contribute-modal").classList.remove("hidden");
+}
+function closeContribute(){ $("contribute-modal").classList.add("hidden"); }
+$("btn-open-contribute").addEventListener("click",()=>openContribute(null));
+$("btn-close-contribute").addEventListener("click",closeContribute);
+$("contribute-modal").addEventListener("click",e=>{ if(e.target===$("contribute-modal"))closeContribute(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape")closeContribute(); });
+
+/* Re-encode through canvas: strips EXIF/GPS metadata from the photo. */
+function reencodePhoto(dataUrl){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.onload=()=>{
+      const c=document.createElement("canvas");
+      c.width=img.naturalWidth||img.width; c.height=img.naturalHeight||img.height;
+      c.getContext("2d").drawImage(img,0,0);
+      c.toBlob(b=>b?resolve(b):reject(new Error("couldn't re-encode a photo")),"image/jpeg",0.85);
+    };
+    img.onerror=()=>reject(new Error("couldn't read a photo"));
+    img.src=dataUrl;
+  });
+}
+function blobToBase64(blob){
+  return new Promise((resolve,reject)=>{
+    const r=new FileReader();
+    r.onload=()=>resolve(String(r.result).split(",")[1]||"");
+    r.onerror=reject; r.readAsDataURL(blob);
+  });
+}
+async function buildContributionPack(){
+  const credit=$("contribute-credit").value.trim()||"FISHR contributor";
+  const items=[];
+  let i=0;
+  for(const id of contribSelected){
+    const c=catches.find(x=>x.id===id); if(!c||!c.photo)continue;
+    i++;
+    const species=contribSpecies(c).trim();
+    const len=parseFloat(contribLength(c));
+    const slug=species.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"fish";
+    const file="fishr-contribution-"+String(i).padStart(3,"0")+"-"+slug+".jpg";
+    const blob=await reencodePhoto(c.photo);
+    items.push({catchId:c.id,file,blob,
+      meta:{file,species_common:species,species_scientific:SCIENTIFIC[species]||null,
+            length_cm:isNaN(len)||len<=0?null:len}});
+  }
+  const manifest={
+    project:"fishr-id",
+    purpose:"Training data for the FISHR offline fish identification model",
+    licence:"CC-BY-4.0",
+    credit,
+    consent:"Contributor confirmed they took these photos and licence them to the fishr-id project under CC-BY 4.0 for publication in the public dataset with the credit above.",
+    app:"FISHR", app_version:APP_VERSION,
+    contributed_date:new Date().toISOString().slice(0,10),
+    contains:"Photos, species, optional length. No GPS, spot name, date caught or EXIF metadata.",
+    contributions:items.map(it=>it.meta)
+  };
+  return {items,manifest};
+}
+function contribStatus(html){ $("contribute-status").innerHTML=html; }
+async function withPack(btn,fn){
+  if(!contribValid()){
+    contribStatus('<div class="notice warn">Pick at least one photo, make sure each has a species, and tick the licence box.</div>');
+    return;
+  }
+  const label=btn.textContent; btn.disabled=true; btn.textContent="Preparing pack…";
+  try{ await fn(await buildContributionPack()); }
+  catch(e){ contribStatus('<div class="notice bad">'+esc(e.message||"Something went wrong preparing the pack.")+"</div>"); }
+  finally{ btn.textContent=label; updateContributeButtons(); }
+}
+$("btn-contribute-share").addEventListener("click",e=>withPack(e.currentTarget,async pack=>{
+  const files=pack.items.map(it=>new File([it.blob],it.file,{type:"image/jpeg"}));
+  files.push(new File([JSON.stringify(pack.manifest,null,2)],"contributions.json",{type:"application/json"}));
+  if(navigator.canShare&&navigator.canShare({files})){
+    try{
+      await navigator.share({files,title:"FISHR catch photo contribution",
+        text:"Catch photos for the fishr-id dataset, licensed CC-BY 4.0. Credit: "+pack.manifest.credit});
+    }catch(err){
+      if(err.name==="AbortError")return; /* user cancelled — nothing sent */
+      throw new Error("Sharing failed — try the download option instead.");
+    }
+    markContributed(pack.items.map(it=>it.catchId));
+    contribStatus('<div class="notice good">Thanks! Send the pack to the fishr-id project from the share sheet. Your photos help train offline fish ID.</div>');
+    renderContributeGrid();
+  }else{
+    contribStatus('<div class="notice warn">This browser can\'t share files directly. Use “Download pack instead” and send the downloaded file to the project.</div>');
+  }
+}));
+$("btn-contribute-download").addEventListener("click",e=>withPack(e.currentTarget,async pack=>{
+  const contributions=[];
+  for(const it of pack.items){
+    contributions.push(Object.assign({},it.meta,{photo_mime:"image/jpeg",photo_base64:await blobToBase64(it.blob)}));
+  }
+  const packJson=Object.assign({},pack.manifest,{contributions});
+  const blob=new Blob([JSON.stringify(packJson)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="fishr-contributions.json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  markContributed(pack.items.map(it=>it.catchId));
+  contribStatus('<div class="notice good">Pack downloaded ('+(blob.size/1048576).toFixed(1)+' MB, '+pack.items.length+' photo'+(pack.items.length===1?"":"s")+'). Send fishr-contributions.json to the fishr-id project. Thanks for contributing!</div>');
+  renderContributeGrid();
+}));
 
 /* ---------- init ---------- */
 setNow();
