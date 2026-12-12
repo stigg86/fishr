@@ -84,8 +84,14 @@ a{color:var(--accent2)}
 <section class="tab active" id="tab-log">
   <div class="card">
     <h2>Log a catch</h2>
-    <div class="photo-area" id="photo-area"><div id="photo-placeholder">📷<br>Tap to add a photo</div><img id="catch-photo" class="hidden" alt="Catch photo"></div>
+    <div class="photo-area" id="photo-area"><div id="photo-placeholder">📷<br>Tap to take a photo</div><img id="catch-photo" class="hidden" alt="Catch photo"></div>
     <input type="file" id="photo-input" accept="image/*" capture="environment" class="hidden">
+    <input type="file" id="photo-gallery-input" accept="image/*" class="hidden">
+    <div class="row" style="margin-top:8px">
+      <button type="button" class="btn-secondary" id="btn-photo-camera">📷 Take photo</button>
+      <button type="button" class="btn-secondary" id="btn-photo-gallery">🖼️ Add old photo</button>
+    </div>
+    <p class="small">Forgot on the rocks? Add an old photo from your gallery at home — FISHR reads the date, time and location saved in the photo and fills them in for the tide &amp; weather stamp.</p>
     <label for="species-search">Species</label>
     <input id="species-search" type="text" placeholder="Search species…" autocomplete="off">
     <div class="species-results hidden" id="species-results"></div>
@@ -163,7 +169,7 @@ a{color:var(--accent2)}
     <label for="lic-expiry">Expiry date</label><input id="lic-expiry" type="date">
     <label>Licence photo (optional)</label>
     <div class="photo-area" id="lic-photo-area" style="min-height:120px"><div id="lic-photo-placeholder">🪪<br>Tap to add licence photo</div><img id="lic-photo" class="hidden" alt="Licence photo"></div>
-    <input type="file" id="lic-photo-input" accept="image/*" capture="environment" class="hidden">
+    <input type="file" id="lic-photo-input" accept="image/*" class="hidden">
     <p></p>
     <button type="button" class="btn-primary" id="btn-save-licence">Save licence</button>
   </div>
@@ -291,11 +297,92 @@ function resizePhoto(file, cb){
   img.onerror=()=>{ URL.revokeObjectURL(url); toast("Couldn't read that photo"); };
   img.src=url;
 }
-$("photo-area").addEventListener("click",()=>$("photo-input").click());
-$("photo-input").addEventListener("change",e=>{
-  const f=e.target.files[0]; if(!f) return;
+/* ---------- EXIF: date/time + GPS from old photos ---------- */
+function parseExif(buffer){
+  const out={};
+  try{
+    const v=new DataView(buffer);
+    if(v.getUint16(0)!==0xFFD8) return out; /* JPEG only */
+    let off=2;
+    while(off+4<=v.byteLength){
+      const marker=v.getUint16(off); if((marker&0xFF00)!==0xFF00) break;
+      const size=v.getUint16(off+2);
+      if(marker===0xFFE1 && v.getUint32(off+4)===0x45786966){ /* "Exif" */
+        const tiff=off+10, le=v.getUint16(tiff)===0x4949;
+        const u16=o=>v.getUint16(tiff+o,le), u32=o=>v.getUint32(tiff+o,le);
+        const typeSize={1:1,2:1,3:2,4:4,5:8,7:1,9:4,10:8};
+        function readIFD(ifdOff){
+          const tags={}, n=u16(ifdOff);
+          for(let i=0;i<n;i++){
+            const e=ifdOff+2+i*12, tag=u16(e), type=u16(e+2), count=u32(e+4);
+            const bytes=(typeSize[type]||1)*count;
+            const valOff=bytes<=4?e+8:u32(e+8);
+            tags[tag]={type,count,valOff};
+          }
+          return tags;
+        }
+        function ascii(t){
+          let s=""; for(let i=0;i<t.count;i++){ const c=v.getUint8(tiff+t.valOff+i); if(!c)break; s+=String.fromCharCode(c); } return s.trim();
+        }
+        function rationals(t){
+          const r=[]; for(let i=0;i<t.count;i++){ const num=u32(t.valOff+i*8), den=u32(t.valOff+i*8+4); r.push(den?num/den:0); } return r;
+        }
+        const ifd0=readIFD(u32(4));
+        if(ifd0[0x8769]){ /* Exif IFD */
+          const ex=readIFD(u32(ifd0[0x8769].valOff));
+          const dtTag=ex[0x9003]||ex[0x9004];
+          if(dtTag) out.datetime=ascii(dtTag);
+        }
+        if(!out.datetime && ifd0[0x0132]) out.datetime=ascii(ifd0[0x0132]);
+        if(ifd0[0x8825]){ /* GPS IFD */
+          const gps=readIFD(u32(ifd0[0x8825].valOff));
+          if(gps[2]&&gps[4]){
+            const la=rationals(gps[2]), lo=rationals(gps[4]);
+            let lat=la[0]+la[1]/60+la[2]/3600, lng=lo[0]+lo[1]/60+lo[2]/3600;
+            if(gps[1]&&ascii(gps[1])==="S") lat=-lat;
+            if(gps[3]&&ascii(gps[3])==="W") lng=-lng;
+            if(lat||lng){ out.lat=lat; out.lng=lng; }
+          }
+        }
+        break;
+      }
+      off+=2+size;
+    }
+  }catch(e){ /* no EXIF — fine */ }
+  return out;
+}
+function applyPhotoMeta(file){
+  file.arrayBuffer().then(buf=>{
+    const ex=parseExif(buf), bits=[];
+    let when=null;
+    if(ex.datetime){
+      const m=ex.datetime.match(/(\d{4}):(\d{2}):(\d{2})[ ](\d{2}):(\d{2})/);
+      if(m) when=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]);
+    }
+    if(!when && file.lastModified && Date.now()-file.lastModified>3600000) when=new Date(file.lastModified);
+    if(when && !isNaN(when)){
+      const pad=n=>String(n).padStart(2,"0");
+      $("catch-datetime").value=when.getFullYear()+"-"+pad(when.getMonth()+1)+"-"+pad(when.getDate())+"T"+pad(when.getHours())+":"+pad(when.getMinutes());
+      bits.push("date & time");
+    }
+    if(ex.lat!==undefined){
+      $("catch-lat").value=ex.lat.toFixed(6); $("catch-lng").value=ex.lng.toFixed(6);
+      $("gps-status").textContent="📍 "+ex.lat.toFixed(5)+", "+ex.lng.toFixed(5)+" (from photo)";
+      bits.push("location");
+    }
+    if(bits.length) toast("Photo added — filled in "+bits.join(" and ")+" from the photo");
+  }).catch(()=>{});
+}
+function handleCatchPhoto(f){
+  if(!f) return;
   resizePhoto(f,data=>{ currentPhoto=data; const im=$("catch-photo"); im.src=data; im.classList.remove("hidden"); $("photo-placeholder").classList.add("hidden"); });
-});
+  applyPhotoMeta(f);
+}
+$("photo-area").addEventListener("click",()=>$("photo-input").click());
+$("btn-photo-camera").addEventListener("click",()=>$("photo-input").click());
+$("btn-photo-gallery").addEventListener("click",()=>$("photo-gallery-input").click());
+$("photo-input").addEventListener("change",e=>handleCatchPhoto(e.target.files[0]));
+$("photo-gallery-input").addEventListener("change",e=>handleCatchPhoto(e.target.files[0]));
 $("lic-photo-area").addEventListener("click",()=>$("lic-photo-input").click());
 $("lic-photo-input").addEventListener("change",e=>{
   const f=e.target.files[0]; if(!f) return;
