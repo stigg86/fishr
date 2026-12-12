@@ -1,45 +1,46 @@
-const CACHE_NAME = 'fishr-v1';
-const urlsToCache = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/icon-192.png',
-  '/icon-512.png',
-  '/icon-maskable.png'
+/* FISHR service worker — cache-first app shell, relative paths for
+   GitHub Pages subpath hosting (e.g. /fishr/). Bump VERSION on release. */
+const VERSION = "fishr-v2";
+const SHELL = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
-self.addEventListener('install', event => {
+self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(urlsToCache))
+    caches.open(VERSION)
+      .then(cache => cache.addAll(SHELL))
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
-self.addEventListener('fetch', event => {
+self.addEventListener("activate", event => {
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", event => {
+  const url = new URL(event.request.url);
+  /* Never cache API calls (Open-Meteo conditions) — always live. */
+  if (url.origin !== self.location.origin) return;
+  if (event.request.method !== "GET") return;
   event.respondWith(
-    caches.match(event.request)
-      .then(response => {
-        if (response) return response;
-        return fetch(event.request)
-          .then(response => {
-            if (!response || response.status !== 200) return response;
-            const responseToCache = response.clone();
-            caches.open(CACHE_NAME)
-              .then(cache => cache.put(event.request, responseToCache));
-            return response;
-          });
-      })
-  );
-});
-
-self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys().then(names => {
-      return Promise.all(
-        names.filter(name => name !== CACHE_NAME)
-          .map(name => caches.delete(name))
-      );
+    caches.match(event.request, { ignoreSearch: true }).then(cached => {
+      const network = fetch(event.request).then(response => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(VERSION).then(cache => cache.put(event.request, copy));
+        }
+        return response;
+      }).catch(() => cached);
+      /* Cache-first for the shell, refreshed in the background. */
+      return cached || network;
     })
   );
 });
