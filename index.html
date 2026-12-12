@@ -1,701 +1,918 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#00d4aa">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="FISHR">
-  <link rel="manifest" href="/manifest.json">
-  <link rel="apple-touch-icon" href="/icon-192.png">
-  <title>FISHR 🐟</title>
-  <style>
-    :root {
-      --bg: #0a1628;
-      --card: #16243d;
-      --accent: #00d4aa;
-      --text: #ffffff;
-      --muted: #6b7c8d;
-      --danger: #ff6b6b;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body { 
-      background: var(--bg); 
-      color: var(--text); 
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif; 
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-    .app { max-width: 500px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
-    
-    /* Header */
-    .header {
-      padding: 16px;
-      background: var(--card);
-      text-align: center;
-      border-bottom: 2px solid var(--accent);
-    }
-    .header h1 { font-size: 28px; color: var(--accent); letter-spacing: 4px; }
-    .header p { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    
-    /* Content */
-    .content { flex: 1; overflow-y: auto; padding-bottom: 80px; }
-    
-    /* Tab Content */
-    .tab-content { display: none; padding: 16px; }
-    .tab-content.active { display: block; }
-    
-    /* Cards */
-    .card {
-      background: var(--card);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    .card-title {
-      font-size: 12px;
-      color: var(--muted);
-      text-transform: uppercase;
-      margin-bottom: 8px;
-    }
-    
-    /* Photo Section */
-    .photo-area {
-      background: #0f2847;
-      border-radius: 12px;
-      min-height: 200px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 16px;
-      overflow: hidden;
-      position: relative;
-    }
-    .photo-area img {
-      width: 100%;
-      height: 200px;
-      object-fit: cover;
-    }
-    .photo-area .placeholder {
-      color: var(--muted);
-      text-align: center;
-    }
-    .photo-area .placeholder svg { width: 48px; height: 48px; fill: var(--muted); margin-bottom: 8px; }
-    
-    /* Camera Button */
-    .btn {
-      display: block;
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 10px;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      margin-bottom: 12px;
-      transition: transform 0.1s;
-    }
-    .btn:active { transform: scale(0.98); }
-    .btn-primary { background: var(--accent); color: var(--bg); }
-    .btn-secondary { background: var(--card); color: var(--text); border: 1px solid #2a4a6e; }
-    .btn-danger { background: var(--danger); color: white; }
-    
-    /* Form */
-    .form-group { margin-bottom: 12px; }
-    .form-label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-    .form-input, .form-select, .form-textarea {
-      width: 100%;
-      padding: 12px;
-      background: var(--card);
-      border: 1px solid #2a4a6e;
-      border-radius: 8px;
-      color: var(--text);
-      font-size: 16px;
-    }
-    .form-textarea { min-height: 80px; resize: vertical; }
-    .form-row { display: flex; gap: 12px; }
-    .form-row .form-group { flex: 1; }
-    
-    /* Catch Log */
-    .catch-item {
-      background: var(--card);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
-      display: flex;
-      gap: 12px;
-      align-items: center;
-    }
-    .catch-item img {
-      width: 60px;
-      height: 60px;
-      border-radius: 8px;
-      object-fit: cover;
-      background: #0f2847;
-    }
-    .catch-info { flex: 1; }
-    .catch-species { font-weight: 600; font-size: 16px; }
-    .catch-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    .catch-empty {
-      text-align: center;
-      padding: 40px;
-      color: var(--muted);
-    }
-    .catch-empty svg { width: 64px; height: 64px; fill: var(--muted); margin-bottom: 12px; opacity: 0.5; }
-    
-    /* License Card */
-    .license-card {
-      background: linear-gradient(135deg, #1a3a5c 0%, #0f2847 100%);
-      border-radius: 16px;
-      padding: 24px;
-      text-align: center;
-      border: 2px solid var(--accent);
-      margin-bottom: 20px;
-    }
-    .license-photo {
-      width: 100px;
-      height: 100px;
-      border-radius: 50%;
-      background: var(--card);
-      margin: 0 auto 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 3px solid var(--accent);
-      overflow: hidden;
-    }
-    .license-photo img { width: 100%; height: 100%; object-fit: cover; }
-    .license-photo .initials {
-      font-size: 32px;
-      font-weight: bold;
-      color: var(--accent);
-    }
-    .license-name { font-size: 24px; font-weight: bold; color: var(--accent); margin-bottom: 8px; }
-    .license-detail { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
-    .license-qr {
-      width: 80px;
-      height: 80px;
-      background: white;
-      margin: 16px auto 0;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 10px;
-      color: #999;
-    }
-    
-    /* Bottom Nav */
-    .nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: var(--card);
-      display: flex;
-      border-top: 1px solid #2a4a6e;
-      padding: 8px 0;
-      padding-bottom: max(8px, env(safe-area-inset-bottom));
-    }
-    .nav-btn {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 8px;
-      background: none;
-      border: none;
-      color: var(--muted);
-      cursor: pointer;
-      transition: color 0.2s;
-    }
-    .nav-btn.active { color: var(--accent); }
-    .nav-btn svg { width: 24px; height: 24px; margin-bottom: 4px; }
-    .nav-btn span { font-size: 11px; }
-    
-    /* AI Badge */
-    .ai-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 12px;
-      margin-bottom: 12px;
-    }
-    
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 100px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--accent);
-      color: var(--bg);
-      padding: 12px 24px;
-      border-radius: 25px;
-      font-weight: 600;
-      opacity: 0;
-      transition: opacity 0.3s;
-      z-index: 1000;
-    }
-    .toast.show { opacity: 1; }
-    
-    /* Loading */
-    .loading {
-      display: none;
-      text-align: center;
-      padding: 40px;
-    }
-    .loading.show { display: block; }
-    .spinner {
-      width: 40px;
-      height: 40px;
-      border: 3px solid var(--card);
-      border-top-color: var(--accent);
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-      margin: 0 auto 12px;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    
-    /* Species List Modal */
-    .modal {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(0,0,0,0.8);
-      z-index: 100;
-      padding: 20px;
-    }
-    .modal.show { display: flex; align-items: center; justify-content: center; }
-    .modal-content {
-      background: var(--card);
-      border-radius: 16px;
-      width: 100%;
-      max-width: 400px;
-      max-height: 80vh;
-      overflow: hidden;
-    }
-    .modal-header {
-      padding: 16px;
-      border-bottom: 1px solid #2a4a6e;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .modal-title { font-size: 18px; font-weight: 600; }
-    .modal-close { background: none; border: none; color: var(--muted); font-size: 24px; cursor: pointer; }
-    .modal-body { max-height: 60vh; overflow-y: auto; padding: 8px; }
-    .species-item {
-      padding: 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-    .species-item:hover { background: #2a4a6e; }
-    .species-item.selected { background: var(--accent); color: var(--bg); }
-    
-    /* Hidden */
-    .hidden { display: none !important; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#39401f">
+<title>FISHR — Catch Log</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png">
+<style>
+:root{--olive:#39401f;--olive2:#4a5228;--olive3:#2b3018;--khaki:#8a855f;--canvas:#6b6a4a;--cream:#f2e8c9;--paper:#efe3bd;--ink:#1d1f12;--orange:#e85d04;--orange2:#f48c06;--rust:#9d3b12;--steel:#565b4a;--danger:#b3261e;--ok:#3f6212;--warnbg:#f7d774}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:
+ repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 1px,transparent 1px 4px),
+ repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px),
+ radial-gradient(circle at 18% 8%,rgba(242,232,201,.13),transparent 34%),
+ linear-gradient(180deg,#454c26,#2e3319 55%,#242812);
+ color:var(--cream);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding-bottom:98px}
+h1,h2,h3,nav button,.plate{font-family:Impact,"Arial Narrow Bold","Franklin Gothic Medium",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.09em;font-weight:400}
+header{margin:0;padding:16px 16px 14px;background:linear-gradient(180deg,#596233,#3d4423);border-bottom:5px solid #171a0d;box-shadow:inset 0 2px 0 rgba(242,232,201,.35),0 4px 0 rgba(0,0,0,.25);display:flex;align-items:center;gap:12px;position:relative}
+header:before,header:after{content:"";position:absolute;top:10px;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f5f0d8,#7c8068 45%,#222);box-shadow:inset 0 -2px 3px rgba(0,0,0,.7)}
+header:before{left:10px}header:after{right:10px}
+header h1{margin:0 0 0 18px;font-size:38px;line-height:1;color:var(--cream);text-shadow:2px 2px 0 #171a0d}
+header h1 span{color:var(--orange2)}
+header .tag{color:#d8cf9f;font-size:12px;text-transform:uppercase;letter-spacing:.18em;font-weight:800;border-left:3px solid var(--orange);padding-left:10px}
+main{padding:12px 12px 20px;max-width:660px;margin:0 auto}
+.tab{display:none}.tab.active{display:block}
+.card{position:relative;background:
+ repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,transparent 1px 5px),
+ linear-gradient(180deg,#565f31,#424a24);
+ border:3px solid #191c0e;border-radius:6px;padding:18px 15px 16px;margin:16px 0;
+ box-shadow:inset 0 2px 0 rgba(242,232,201,.32),inset 0 -8px 18px rgba(0,0,0,.22),0 5px 0 rgba(0,0,0,.35)}
+.card:before,.card:after{content:"";position:absolute;top:8px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8dc,#8a8d72 48%,#20220f);box-shadow:inset 0 -2px 3px rgba(0,0,0,.75)}
+.card:before{left:8px}.card:after{right:8px}
+.card h2{display:inline-block;margin:-4px 0 14px 12px;padding:6px 14px 5px;background:var(--paper);color:var(--ink);font-size:19px;border:2px solid #191c0e;box-shadow:3px 3px 0 rgba(0,0,0,.45);transform:rotate(-.4deg)}
+label{display:block;font-size:12px;color:#e5d9a8;margin:15px 0 6px;text-transform:uppercase;letter-spacing:.14em;font-weight:900}
+input,select,textarea{width:100%;padding:15px 13px;font-size:17px;border-radius:3px;border:3px solid #191c0e;background:var(--paper);color:var(--ink);box-shadow:inset 0 3px 0 rgba(0,0,0,.16);font-weight:650}
+input:focus,select:focus,textarea:focus{outline:4px solid var(--orange2);outline-offset:1px}
+textarea{min-height:74px;resize:vertical}
+.row{display:flex;gap:10px}.row>*{flex:1}
+button{font:inherit;cursor:pointer;border-radius:4px;padding:15px 14px;font-size:16px;font-weight:900;min-height:56px;border:3px solid #171a0d;box-shadow:0 5px 0 #171a0d,inset 0 2px 0 rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.045em}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #171a0d,inset 0 2px 0 rgba(255,255,255,.25)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn-primary{background:linear-gradient(180deg,#ff8a1f,var(--orange));color:#fff8e6;width:100%;font-size:18px;text-shadow:1px 1px 0 rgba(0,0,0,.45)}
+.btn-secondary{background:linear-gradient(180deg,#d8cf9f,#a99f6d);color:#22250f}
+.btn-small{padding:10px 11px;font-size:13px;min-height:48px}
+.btn-danger{background:linear-gradient(180deg,#c73a30,#8f1d17);color:#fff2e8}
+.photo-area{border:3px dashed #e5d9a8;outline:3px solid #191c0e;outline-offset:-9px;border-radius:4px;min-height:205px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 10px,transparent 10px 20px),#30361b;text-align:center;color:var(--cream);font-weight:900;text-transform:uppercase;letter-spacing:.1em;line-height:1.7}
+.photo-area svg{width:52px;height:52px;stroke:var(--orange2)}
+.photo-area img{width:100%;max-height:360px;object-fit:cover;display:block}
+.hidden{display:none!important}
+.toggle{display:flex;border:3px solid #171a0d;box-shadow:0 4px 0 #171a0d}
+.toggle button{flex:1;background:#2b3018;color:#cfc48d;border:0;border-radius:0;box-shadow:none}
+.toggle button.on{background:var(--orange);color:#fff8e6;text-shadow:1px 1px 0 rgba(0,0,0,.4)}
+.notice{border:3px solid #171a0d;border-radius:3px;padding:12px 14px;margin:12px 0;font-size:15px;line-height:1.5;font-weight:650;box-shadow:4px 4px 0 rgba(0,0,0,.35)}
+.notice.warn{background:var(--warnbg);color:#3a2b00}.notice.bad{background:#f3b3a7;color:#4d0d08}
+.notice.good{background:#c9d68a;color:#243005}.notice.info{background:var(--paper);color:#33351c}
+.small{font-size:14px;color:#e0d3a0;line-height:1.55}
+.card .small strong{color:#fff3c4}
+nav{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(180deg,#4a5228,#2b3018);border-top:5px solid #14170a;display:flex;padding:7px 5px calc(7px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 -5px 0 rgba(0,0,0,.25)}
+nav button{flex:1;background:#39401f;color:#d8cf9f;font-size:12px;padding:7px 1px 6px;min-height:62px;border:3px solid #171a0d;border-bottom:0;border-radius:7px 7px 0 0;box-shadow:inset 0 3px 0 rgba(242,232,201,.25);margin:0 2px}
+nav button svg{display:block;width:25px;height:25px;margin:0 auto 3px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:square;stroke-linejoin:miter}
+nav button.on{color:#fff8e6;background:var(--orange);transform:translateY(-5px);box-shadow:0 5px 0 #171a0d,inset 0 3px 0 rgba(255,255,255,.4)}
+.catch{display:flex;gap:12px;background:linear-gradient(180deg,#565f31,#424a24);border:3px solid #191c0e;border-radius:5px;padding:12px;margin:12px 0;box-shadow:inset 0 2px 0 rgba(242,232,201,.3),0 5px 0 rgba(0,0,0,.35)}
+.catch img{width:88px;height:88px;border-radius:3px;object-fit:cover;background:#222;border:3px solid #171a0d;flex:none}
+.catch .noimg{width:88px;height:88px;border-radius:3px;background:repeating-linear-gradient(45deg,#596233 0 10px,#454c26 10px 20px);border:3px solid #171a0d;display:flex;align-items:center;justify-content:center;flex:none}
+.catch .noimg svg{width:48px;height:48px;stroke:var(--cream);fill:none;stroke-width:2}
+.catch h3{margin:0 0 4px;font-size:20px;color:#fff3c4}
+.catch .meta{font-size:14px;color:#e0d3a0;line-height:1.55}
+.catch .actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.badge{display:inline-block;padding:3px 8px;border:2px solid #171a0d;font-size:11px;font-weight:900;background:#d8cf9f;color:#22250f;margin-left:6px;vertical-align:middle;text-transform:uppercase;letter-spacing:.06em}
+.badge.rel{background:#a8bd67}.badge.pend{background:var(--warnbg)}
+.empty{text-align:center;color:#e0d3a0;padding:42px 18px;line-height:1.65;border:3px dashed #8a855f;margin:16px 0;background:rgba(0,0,0,.16);font-weight:700}
+.empty .big{display:block;font-family:Impact,"Arial Narrow Bold",sans-serif;font-size:30px;letter-spacing:.12em;color:var(--cream);margin-bottom:8px;text-transform:uppercase}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:14px}
+.stat{background:var(--paper);color:var(--ink);border:3px solid #171a0d;border-radius:4px;padding:16px 10px;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.4)}
+.stat .num{font-family:Impact,"Arial Narrow Bold",sans-serif;font-size:36px;color:var(--rust);letter-spacing:.04em}
+.stat .lbl{font-size:11px;color:#4a4a2c;margin-top:3px;text-transform:uppercase;letter-spacing:.12em;font-weight:900}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:10px 6px;border-bottom:2px dashed rgba(242,232,201,.35);text-align:left;vertical-align:top}
+th{color:#e5d9a8;font-size:11px;text-transform:uppercase;letter-spacing:.13em}
+.bar-row{display:flex;align-items:center;gap:9px;margin:8px 0;font-size:13px;font-weight:800}
+.bar-row .bl{width:36px;color:#e5d9a8;text-transform:uppercase}
+.bar-track{flex:1;background:#242812;border:2px solid #171a0d;height:18px;overflow:hidden}
+.bar-fill{height:100%;background:repeating-linear-gradient(45deg,var(--orange) 0 8px,#c44d03 8px 16px);min-width:2px}
+canvas.plot{width:100%;height:auto;background:#e8dcb4;border:3px solid #171a0d;border-radius:3px}
+#toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:112px;background:var(--paper);color:var(--ink);padding:14px 19px;border:3px solid #171a0d;border-radius:3px;font-weight:900;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center;box-shadow:5px 5px 0 rgba(0,0,0,.45)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.lic-card{background:repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,transparent 1px 5px),linear-gradient(160deg,#d8cf9f,#a99f6d);color:var(--ink);border-radius:5px;padding:20px;border:3px solid #171a0d;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 6px 0 rgba(0,0,0,.4);margin:16px 0;overflow:hidden}
+.lic-card h3{margin:0 0 5px;font-size:27px}.lic-card .small{color:#33351c;font-weight:700}
+.lic-card img{width:96px;height:96px;border-radius:3px;object-fit:cover;float:right;margin-left:12px;border:3px solid #171a0d}
+.species-results{max-height:250px;overflow:auto;border:3px solid #171a0d;margin-top:6px;background:var(--paper);box-shadow:5px 5px 0 rgba(0,0,0,.35)}
+.species-results button{display:block;width:100%;text-align:left;background:transparent;color:var(--ink);font-weight:800;padding:14px;border:0;border-bottom:2px dashed #8a855f;border-radius:0;box-shadow:none;min-height:52px;text-transform:none;letter-spacing:0}
+.species-results button:active{background:#d8cf9f}
+a{color:#ffb25e;font-weight:800}
+.id-plate{display:block;width:100%;text-align:left;background:var(--paper);color:var(--ink);margin:10px 0;padding:13px 14px;text-transform:none;letter-spacing:0}
+.id-plate .sp{font-family:Impact,"Arial Narrow Bold",sans-serif;font-size:23px;text-transform:uppercase;letter-spacing:.07em}
+.id-plate .conf{float:right;background:var(--orange);color:#fff8e6;border:2px solid #171a0d;padding:3px 8px;font-weight:900}
+.id-plate .why{display:block;clear:both;font-weight:650;margin-top:5px;line-height:1.45}
+.key-row{display:flex;gap:10px}.key-row input{flex:1}.key-row button{flex:0 0 auto}
+</style>
 </head>
 <body>
-  <div class="app">
-    <header class="header">
-      <h1>FISHR</h1>
-      <p>Your Personal Catch Log</p>
-    </header>
-    
-    <div class="content">
-      <!-- Catch Tab -->
-      <div id="tab-catch" class="tab-content active">
-        <div class="ai-badge">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-          Fish ID powered by AI
-        </div>
-        
-        <div class="photo-area" id="photo-area">
-          <img id="catch-photo" class="hidden" />
-          <div class="placeholder" id="photo-placeholder">
-            <svg viewBox="0 0 24 24"><path d="M12,15.2A3.2,3.2 0 0,0 15.2,12 3.2,3.2 0 0,0 12,8.8 3.2,3.2 0 0,0 8.8,12 3.2,3.2 0 0,0 12,15.2M9,2L7.17,4H4A2,2 0 0,0 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V6A2,2 0 0,0 20,4H16.83L15,2H9M12,17A5,5 0 0,1 7,12 5,5 0 0,1 12,7 5,5 0 0,1 17,12 5,5 0 0,1 12,17"/></svg>
-            <p>Tap to take photo</p>
-          </div>
-        </div>
-        <input type="file" id="photo-input" accept="image/*" capture="environment" class="hidden">
-        
-        <button class="btn btn-primary" id="btn-camera">📷 Take Photo</button>
-        
-        <div class="card">
-          <div class="card-title">📍 Location & Time</div>
-          <p id="catch-location" style="font-size: 14px; color: var(--muted);">Getting location...</p>
-          <p id="catch-datetime" style="font-size: 14px; color: var(--muted); margin-top: 4px;"></p>
-        </div>
-        
-        <div class="card">
-          <div class="card-title">🐟 Species</div>
-          <div class="form-group">
-            <select id="species-select" class="form-select">
-              <option value="">Select or search species...</option>
-            </select>
-          </div>
-          <button class="btn btn-secondary" id="btn-browse-species">📋 Browse All Species</button>
-        </div>
-        
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Weight (kg)</label>
-            <input type="number" id="catch-weight" class="form-input" placeholder="0.0" step="0.1">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Length (cm)</label>
-            <input type="number" id="catch-length" class="form-input" placeholder="0" step="1">
-          </div>
-        </div>
-        
-        <div class="form-group">
-          <label class="form-label">Notes</label>
-          <textarea id="catch-notes" class="form-textarea" placeholder="Bait, conditions, etc..."></textarea>
-        </div>
-        
-        <button class="btn btn-primary" id="btn-save">🐟 Save Catch</button>
-      </div>
-      
-      <!-- Log Tab -->
-      <div id="tab-log" class="tab-content">
-        <div id="catch-list"></div>
-        <div id="catch-empty" class="catch-empty">
-          <svg viewBox="0 0 24 24"><path d="M12,20C12,20 4,14 4,9C4,5.5 7,3 10,3C11.5,3 12,4 12,4C12,4 12.5,3 14,3C17,3 20,5.5 20,9C20,14 12,20 12,20M9,8A1,1 0 0,1 10,9A1,1 0 0,1 9,10A1,1 0 0,1 8,9A1,1 0 0,1 9,8M15,8A1,1 0 0,1 16,9A1,1 0 0,1 15,10A1,1 0 0,1 14,9A1,1 0 0,1 15,8Z"/></svg>
-          <p>No catches yet</p>
-          <p style="font-size: 14px; margin-top: 8px;">Go catch something! 🐟</p>
-        </div>
-      </div>
-      
-      <!-- License Tab -->
-      <div id="tab-license" class="tab-content">
-        <div class="license-card" id="license-display">
-          <div class="license-photo" id="license-photo">
-            <span class="initials" id="license-initials">ST</span>
-          </div>
-          <div class="license-name" id="license-name">Your Name</div>
-          <div class="license-detail" id="license-number">No: ---</div>
-          <div class="license-detail" id="license-class">Class: ---</div>
-          <div class="license-detail" id="license-expiry">Expires: ---</div>
-          <div class="license-qr">QR Code</div>
-        </div>
-        
-        <div class="card">
-          <div class="card-title">✏️ Edit License</div>
-          <div class="form-group">
-            <label class="form-label">Full Name</label>
-            <input type="text" id="edit-name" class="form-input" placeholder="Your Name">
-          </div>
-          <div class="form-group">
-            <label class="form-label">License Number</label>
-            <input type="text" id="edit-number" class="form-input" placeholder="License No.">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Class</label>
-            <input type="text" id="edit-class" class="form-input" placeholder="Class">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Expiry Date</label>
-            <input type="text" id="edit-expiry" class="form-input" placeholder="DD/MM/YYYY">
-          </div>
-          <button class="btn btn-primary" id="btn-save-license">Save License</button>
-        </div>
-      </div>
+<header><h1>FISH<span>R</span></h1><span class="tag">Catch log<br>Conditions · Spots</span></header>
+<main>
+
+<!-- LOG -->
+<section class="tab active" id="tab-log">
+  <div class="card">
+    <h2>Log a catch</h2>
+    <div class="photo-area" id="photo-area"><div id="photo-placeholder"><svg viewBox="0 0 64 64" fill="none" stroke-width="3"><rect x="6" y="18" width="52" height="36"/><circle cx="32" cy="36" r="10"/><path d="M22 18l5-8h10l5 8"/></svg><br>Tray lid — tap for photo</div><img id="catch-photo" class="hidden" alt="Catch photo"></div>
+    <input type="file" id="photo-input" accept="image/*" capture="environment" class="hidden">
+    <input type="file" id="photo-gallery-input" accept="image/*" class="hidden">
+    <div class="row" style="margin-top:8px">
+      <button type="button" class="btn-secondary" id="btn-photo-camera">Take photo</button>
+      <button type="button" class="btn-secondary" id="btn-photo-gallery">Add old photo</button>
     </div>
-    
-    <!-- Bottom Nav -->
-    <nav class="nav">
-      <button class="nav-btn active" data-tab="catch">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12,20C12,20 4,14 4,9C4,5.5 7,3 10,3C11.5,3 12,4 12,4C12,4 12.5,3 14,3C17,3 20,5.5 20,9C20,14 12,20 12,20M9,8A1,1 0 0,1 10,9A1,1 0 0,1 9,10A1,1 0 0,1 8,9A1,1 0 0,1 9,8M15,8A1,1 0 0,1 16,9A1,1 0 0,1 15,10A1,1 0 0,1 14,9A1,1 0 0,1 15,8Z"/></svg>
-        <span>Catch</span>
-      </button>
-      <button class="nav-btn" data-tab="log">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3,13H5V11H3V13M3,17H5V15H3V17M3,9H5V7H3V9M7,13H21V11H7V13M7,17H21V15H7V17M7,7V9H21V7H7Z"/></svg>
-        <span>Log</span>
-      </button>
-      <button class="nav-btn" data-tab="license">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4,4H18A2,2 0 0 1 20,6V18A2,2 0 0 1 18,20H4A2,2 0 0 1 2,18V6A2,2 0 0 1 4,4M4,6V18H18V6H4M6,8H16V10H6V8M6,12H16V14H6V12M6,16H12V18H6V16Z"/></svg>
-        <span>License</span>
-      </button>
-    </nav>
-    
-    <!-- Species Modal -->
-    <div id="species-modal" class="modal">
-      <div class="modal-content">
-        <div class="modal-header">
-          <span class="modal-title">Select Species</span>
-          <button class="modal-close" id="modal-close">&times;</button>
-        </div>
-        <div class="modal-body" id="species-list"></div>
-      </div>
+    <p class="small">Forgot on the rocks? Add an old photo from your gallery at home — FISHR reads the date, time and location saved in the photo and fills them in for the tide &amp; weather stamp.</p>
+    <button type="button" class="btn-primary hidden" id="btn-identify" style="margin-top:12px">Identify this fish</button>
+    <div id="id-results"></div>
+    <label for="species-search">Species</label>
+    <input id="species-search" type="text" placeholder="Search species…" autocomplete="off">
+    <div class="species-results hidden" id="species-results"></div>
+    <input type="hidden" id="species-value">
+    <div class="row">
+      <div><label for="catch-weight">Weight (kg)</label><input id="catch-weight" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.0"></div>
+      <div><label for="catch-length">Length (cm)</label><input id="catch-length" type="number" inputmode="decimal" step="0.5" min="0" placeholder="0"></div>
     </div>
-    
-    <!-- Toast -->
-    <div id="toast" class="toast">Saved!</div>
+    <div id="minsize-note"></div>
+    <label>Kept or released?</label>
+    <div class="toggle" id="kept-toggle">
+      <button type="button" data-v="kept" class="on">Kept</button>
+      <button type="button" data-v="released">Released</button>
+    </div>
+    <label for="catch-datetime">Date &amp; time</label>
+    <input id="catch-datetime" type="datetime-local">
+    <label for="spot-name">Spot name (optional)</label>
+    <input id="spot-name" type="text" placeholder="e.g. Los Cristianos rocks">
+    <label>Location</label>
+    <div class="row">
+      <button type="button" class="btn-secondary" id="btn-gps">Use GPS fix</button>
+    </div>
+    <p class="small" id="gps-status">No location yet. GPS is used for tide &amp; weather stamping and your private spots map.</p>
+    <div class="row">
+      <div><label for="catch-lat">Latitude</label><input id="catch-lat" type="number" step="any" placeholder="28.0527"></div>
+      <div><label for="catch-lng">Longitude</label><input id="catch-lng" type="number" step="any" placeholder="-16.7167"></div>
+    </div>
+    <label for="catch-notes">Notes</label>
+    <textarea id="catch-notes" placeholder="Bait, rig, how it fought…"></textarea>
+    <div id="conditions-preview"></div>
+    <p></p>
+    <button type="button" class="btn-secondary" id="btn-conditions" style="width:100%">Fetch conditions</button>
+    <p></p>
+    <button type="button" class="btn-primary" id="btn-save">Save catch</button>
+    <p class="small">Saving never waits for the network. If conditions can't be fetched (offline, no signal on the rocks), the catch saves anyway and you can stamp it later from the Catches tab.</p>
   </div>
+</section>
 
-  <script>
-    // Species Database
-    const SPECIES = [
-      "Atlantic Mackerel", "European Sea Bass", "Dusky Grouper", "Red Mullet",
-      "Common Cutlassfish", "Blue Whiting", "Atlantic Horse Mackerel", "European Hake",
-      "Anglerfish", "Thornback Ray", "Spiny Dogfish", "Blue Shark", "Shortfin Mako",
-      "Thresher Shark", "Common Stingray", "Gilt Head Bream", "Red Bream", "Black Bream",
-      "Common Dentex", "White Sea Bream", "Annular Sea Bream", "Salema", "Ocean Sunfish",
-      "Atlantic Bonito", "Skipjack Tuna", "Little Tunny", "Swordfish", "European Eel",
-      "Greater Weever", "Streaked Gurnard", "Tub Gurnard", "Longspined Scorpionfish",
-      "Red Scorpionfish", "Comber", "Ballan Wrasse", "Corkwing Wrasse", "Peacock Wrasse",
-      "Rainbow Wrasse", "Mediterranean Moray", "Sea Urchin", "Octopus", "Common Cuttlefish",
-      "European Lobster", "Spider Crab", "Edible Crab", "Striped Red Mullet", "Atlantic Croaker",
-      "Black Sea Bass", "Cunner", "Mediterranean Rainbow Wrasse", "Brown Wrasse", "Goldline",
-      "Bass Grouper", "White Grouper", "Yellow-edged Lyretail", "Canary Grouper",
-      "Peacock Wrasse", "African Wrasse", "Mediterranean Sand Eel", "Greater Amberjack",
-      "Lesser Amberjack", "Almaco Jack", "Blue Runner", "Yellowtail Amberjack"
-    ].sort();
+<!-- CATCHES -->
+<section class="tab" id="tab-catches">
+  <div id="catch-list"></div>
+</section>
 
-    // State
-    let currentPhoto = null;
-    let currentLocation = { lat: 0, lng: 0 };
-    let catches = JSON.parse(localStorage.getItem('fishr_catches') || '[]');
-    let license = JSON.parse(localStorage.getItem('fishr_license') || '{}');
+<!-- STATS -->
+<section class="tab" id="tab-stats">
+  <div id="stats-body"></div>
+</section>
 
-    // DOM Elements
-    const photoArea = document.getElementById('photo-area');
-    const photoInput = document.getElementById('photo-input');
-    const catchPhoto = document.getElementById('catch-photo');
-    const photoPlaceholder = document.getElementById('photo-placeholder');
-    const catchLocation = document.getElementById('catch-location');
-    const catchDatetime = document.getElementById('catch-datetime');
-    const speciesSelect = document.getElementById('species-select');
-    const catchList = document.getElementById('catch-list');
-    const catchEmpty = document.getElementById('catch-empty');
+<!-- SPOTS -->
+<section class="tab" id="tab-spots">
+  <div class="card">
+    <h2>Your marks</h2>
+    <p class="small">Spots are grouped from your catch locations and stay on this device only — nothing is uploaded or shared. The plot is a simple relative map (north up), drawn offline with no map tiles.</p>
+    <canvas class="plot" id="spots-canvas" width="640" height="440"></canvas>
+  </div>
+  <div id="spots-list"></div>
+</section>
 
-    // Init
-    function init() {
-      populateSpecies();
-      setupNav();
-      setupPhoto();
-      setupForms();
-      loadLicense();
-      renderCatchLog();
-      updateDateTime();
-      getLocation();
-      
-      // Refresh time every minute
-      setInterval(updateDateTime, 60000);
-    }
+<!-- LICENCE -->
+<section class="tab" id="tab-licence">
+  <div id="licence-display"></div>
+  <div class="card">
+    <h2>Licence details</h2>
+    <label for="lic-name">Name</label><input id="lic-name" type="text" autocomplete="name">
+    <label for="lic-number">Licence number</label><input id="lic-number" type="text">
+    <label for="lic-type">Type</label>
+    <select id="lic-type">
+      <option value="">Select…</option>
+      <option>Shore / from land</option>
+      <option>Boat</option>
+      <option>Underwater / spearfishing</option>
+      <option>Combined</option>
+      <option>Other</option>
+    </select>
+    <label for="lic-expiry">Expiry date</label><input id="lic-expiry" type="date">
+    <label>Licence photo (optional)</label>
+    <div class="photo-area" id="lic-photo-area" style="min-height:120px"><div id="lic-photo-placeholder">Licence photo<br>Tap to add</div><img id="lic-photo" class="hidden" alt="Licence photo"></div>
+    <input type="file" id="lic-photo-input" accept="image/*" class="hidden">
+    <p></p>
+    <button type="button" class="btn-primary" id="btn-save-licence">Save licence</button>
+  </div>
+  <div class="card" id="settings-card">
+    <h2>Fish ID settings</h2>
+    <p class="small">Photo identification uses Google Gemini. Get a free key: open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>, sign in, tap <strong>Get API key</strong>, create a key and paste it here. No card needed for the free tier.</p>
+    <label for="gemini-key">Gemini API key</label>
+    <div class="key-row"><input id="gemini-key" type="password" autocomplete="off" placeholder="Paste key here"><button type="button" class="btn-secondary" id="btn-save-key">Save</button></div>
+    <p></p>
+    <button type="button" class="btn-danger btn-small hidden" id="btn-remove-key">Remove saved key</button>
+    <p class="small" id="key-status">No key saved yet.</p>
+    <p class="small"><strong>Privacy:</strong> your key is stored only in this browser on this device. When you tap “Identify this fish”, that catch photo is sent to Google for identification. Nothing is sent unless you tap the button. ID is a suggestion only — always check before keeping or eating a fish.</p>
+  </div>
+  <div class="card">
+    <h2>Backup &amp; data</h2>
+    <p class="small" id="storage-info">Storage: checking…</p>
+    <button type="button" class="btn-secondary" id="btn-export" style="width:100%">Export backup (JSON)</button>
+    <p></p>
+    <button type="button" class="btn-secondary" id="btn-import" style="width:100%">Import backup</button>
+    <input type="file" id="import-input" accept="application/json,.json" class="hidden">
+    <p class="small">Your catches, photos, spots and licence live only in this browser on this device. Export a backup regularly — if the browser clears site data, an export is the only way back.</p>
+  </div>
+  <div class="card">
+    <h2>Minimum sizes</h2>
+    <p class="small">Warnings use Canary Islands minimum sizes from Real Decreto 560/1995, Annex III (Canary caladero), for the species listed in the app. Rules change and differ between inshore and offshore waters — <strong>always check current rules</strong> before keeping a fish. FISHR warns, it never blocks.</p>
+  </div>
+</section>
+</main>
 
-    function populateSpecies() {
-      SPECIES.forEach(s => {
-        const opt = document.createElement('option');
-        opt.value = s;
-        opt.textContent = s;
-        speciesSelect.appendChild(opt);
-      });
-    }
+<nav id="tabbar">
+  <button data-tab="log" class="on"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>Log</button>
+  <button data-tab="catches"><svg viewBox="0 0 24 24"><path d="M2 12c4-5 9-7 14-6l6-4-2 7 2 7-6-4c-5 1-10-1-14-6Z"/><circle cx="8" cy="10" r="1" fill="currentColor"/></svg>Catches</button>
+  <button data-tab="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Stats</button>
+  <button data-tab="spots"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11Z"/><circle cx="12" cy="10" r="3"/></svg>Marks</button>
+  <button data-tab="licence"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><circle cx="8" cy="11" r="2"/><path d="M5 17c1-2 5-2 6 0M14 9h5M14 13h5"/></svg>Licence</button>
+</nav>
+<div id="toast"></div>
+<script>
+"use strict";
+/* FISHR — fresh single-file build. Data keys kept compatible with the
+   original app: fishr_catches / fishr_license in localStorage. */
+const SPECIES = ["Almaco Jack","Anglerfish","Annular Sea Bream","Atlantic Bonito","Atlantic Croaker","Atlantic Horse Mackerel","Atlantic Mackerel","Ballan Wrasse","Bass Grouper","Black Bream","Black Sea Bass","Blue Runner","Blue Shark","Blue Whiting","Brown Wrasse","Canary Grouper","Comber","Common Cuttlefish","Common Dentex","Common Stingray","Common Cutlassfish","Corkwing Wrasse","Cunner","Dusky Grouper","Edible Crab","European Eel","European Hake","European Lobster","European Sea Bass","Gilt Head Bream","Goldline","Greater Amberjack","Greater Weever","Lesser Amberjack","Little Tunny","Longspined Scorpionfish","Mediterranean Moray","Mediterranean Rainbow Wrasse","Mediterranean Sand Eel","Ocean Sunfish","Octopus","Peacock Wrasse","Rainbow Wrasse","Red Bream","Red Mullet","Red Scorpionfish","Salema","Sea Urchin","Shortfin Mako","Skipjack Tuna","Spider Crab","Spiny Dogfish","Streaked Gurnard","Striped Red Mullet","Swordfish","Thornback Ray","Thresher Shark","Tub Gurnard","White Grouper","White Sea Bream","Yellow-edged Lyretail","Yellowtail Amberjack","African Wrasse"];
+SPECIES.sort();
+/* Canary minimum sizes (cm unless kg noted), RD 560/1995 Annex III.
+   Only species we could source are included. Check current rules. */
+const MIN_SIZE = {
+  "European Sea Bass":{cm:22},            /* Lubina */
+  "Dusky Grouper":{cm:45},                /* Mero */
+  "Canary Grouper":{cm:35},               /* Gitano / abade */
+  "Gilt Head Bream":{cm:19},              /* Dorada */
+  "White Sea Bream":{cm:22},              /* Sargo */
+  "Black Bream":{cm:23},                  /* Chopa */
+  "Salema":{cm:24},                       /* Salema */
+  "Comber":{cm:19},                       /* Cabrilla */
+  "Red Mullet":{cm:15},                   /* Salmonete */
+  "Striped Red Mullet":{cm:15},           /* Salmonete */
+  "Atlantic Horse Mackerel":{cm:12},      /* Jurel / chicharro */
+  "Octopus":{kg:1}                        /* Pulpo */
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function loadJSON(key, fallback){ try{ const v=JSON.parse(localStorage.getItem(key)); return v==null?fallback:v; }catch(e){ return fallback; } }
+let catches = loadJSON("fishr_catches", []);
+if(!Array.isArray(catches)) catches=[];
+let licence = loadJSON("fishr_license", {});
+let spotNames = loadJSON("fishr_spot_names", {});
+let currentPhoto = null, licencePhoto = licence.photo || null, keptState = "kept", previewConditions = null;
 
-    function setupNav() {
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const tab = btn.dataset.tab;
-          showTab(tab);
-        });
-      });
-    }
+function saveCatches(){
+  try{ localStorage.setItem("fishr_catches", JSON.stringify(catches)); return true; }
+  catch(e){ toast("Storage full — export a backup and delete some photos"); return false; }
+}
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),3200); }
+function fmtDate(iso){ const d=new Date(iso); return isNaN(d)?"":d.toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
 
-    function showTab(tab) {
-      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(`tab-${tab}`).classList.add('active');
-      document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
-      
-      if (tab === 'log') renderCatchLog();
-    }
+/* ---------- tabs ---------- */
+document.querySelectorAll("#tabbar button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#tabbar button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.id==="tab-"+b.dataset.tab));
+  if(b.dataset.tab==="catches") renderCatches();
+  if(b.dataset.tab==="stats") renderStats();
+  if(b.dataset.tab==="spots") renderSpots();
+  if(b.dataset.tab==="licence"){ renderLicence(); updateStorageInfo(); }
+  window.scrollTo(0,0);
+}));
 
-    function setupPhoto() {
-      document.getElementById('btn-camera').addEventListener('click', () => {
-        photoInput.click();
-      });
-      
-      photoArea.addEventListener('click', () => {
-        photoInput.click();
-      });
-      
-      photoInput.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (file) {
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            currentPhoto = ev.target.result;
-            catchPhoto.src = currentPhoto;
-            catchPhoto.classList.remove('hidden');
-            photoPlaceholder.classList.add('hidden');
-          };
-          reader.readAsDataURL(file);
-        }
-      });
-    }
+/* ---------- species picker ---------- */
+const spSearch=$("species-search"), spResults=$("species-results"), spValue=$("species-value");
+function showSpecies(filter){
+  const q=(filter||"").toLowerCase();
+  const list=SPECIES.filter(s=>s.toLowerCase().includes(q));
+  spResults.innerHTML=list.length?list.map(s=>'<button type="button" data-sp="'+esc(s)+'">'+esc(s)+(MIN_SIZE[s]?' <span class="badge">min '+(MIN_SIZE[s].cm?MIN_SIZE[s].cm+" cm":MIN_SIZE[s].kg+" kg")+"</span>":"")+"</button>").join(""):'<button type="button" disabled>No match — type the name and keep it as free text</button>';
+  spResults.classList.remove("hidden");
+  spResults.querySelectorAll("button[data-sp]").forEach(b=>b.addEventListener("click",()=>{
+    spValue.value=b.dataset.sp; spSearch.value=b.dataset.sp; spResults.classList.add("hidden"); checkMinSize();
+  }));
+}
+spSearch.addEventListener("focus",()=>showSpecies(spSearch.value));
+spSearch.addEventListener("input",()=>{ spValue.value=""; showSpecies(spSearch.value); checkMinSize(); });
+document.addEventListener("click",e=>{ if(!spResults.contains(e.target)&&e.target!==spSearch) spResults.classList.add("hidden"); });
+function chosenSpecies(){ return spValue.value || spSearch.value.trim(); }
 
-    function setupForms() {
-      document.getElementById('btn-save').addEventListener('click', saveCatch);
-      document.getElementById('btn-save-license').addEventListener('click', saveLicense);
-      document.getElementById('btn-browse-species').addEventListener('click', showSpeciesModal);
-      document.getElementById('modal-close').addEventListener('click', hideSpeciesModal);
-    }
+function checkMinSize(){
+  const sp=chosenSpecies(), len=parseFloat($("catch-length").value), wt=parseFloat($("catch-weight").value);
+  const m=MIN_SIZE[sp], box=$("minsize-note");
+  if(!m){ box.innerHTML=""; return; }
+  let msg="";
+  if(m.cm && len>0 && len<m.cm) msg="WARNING: "+len+" cm is below the Canary minimum of "+m.cm+" cm for "+sp+". If kept, this may break the rules — check current rules. Consider releasing.";
+  else if(m.kg && wt>0 && wt<m.kg) msg="WARNING: "+wt+" kg is below the Canary minimum of "+m.kg+" kg for "+sp+". Check current rules. Consider releasing.";
+  else if(m.cm) msg="Canary minimum for "+sp+": "+m.cm+" cm — check current rules.";
+  else if(m.kg) msg="Canary minimum for "+sp+": "+m.kg+" kg — check current rules.";
+  box.innerHTML=msg?'<div class="notice '+(msg.startsWith("WARNING")?"warn":"info")+'">'+esc(msg)+"</div>":"";
+}
+$("catch-length").addEventListener("input",checkMinSize);
+$("catch-weight").addEventListener("input",checkMinSize);
 
-    function updateDateTime() {
-      const now = new Date();
-      catchDatetime.textContent = now.toLocaleDateString('en-GB', { 
-        day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
-      });
-    }
+/* ---------- kept / released ---------- */
+document.querySelectorAll("#kept-toggle button").forEach(b=>b.addEventListener("click",()=>{
+  keptState=b.dataset.v;
+  document.querySelectorAll("#kept-toggle button").forEach(x=>x.classList.toggle("on",x===b));
+}));
 
-    function getLocation() {
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            currentLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-            catchLocation.textContent = `📍 ${currentLocation.lat.toFixed(4)}, ${currentLocation.lng.toFixed(4)}`;
-          },
-          () => {
-            catchLocation.textContent = '📍 Location unavailable';
+/* ---------- photo resize ---------- */
+function resizePhoto(file, cb){
+  const url=URL.createObjectURL(file), img=new Image();
+  img.onload=()=>{
+    const max=1024, scale=Math.min(1,max/Math.max(img.width,img.height));
+    const c=document.createElement("canvas");
+    c.width=Math.round(img.width*scale); c.height=Math.round(img.height*scale);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(url);
+    cb(c.toDataURL("image/jpeg",0.8));
+  };
+  img.onerror=()=>{ URL.revokeObjectURL(url); toast("Couldn't read that photo"); };
+  img.src=url;
+}
+/* ---------- EXIF: date/time + GPS from old photos ---------- */
+function parseExif(buffer){
+  const out={};
+  try{
+    const v=new DataView(buffer);
+    if(v.getUint16(0)!==0xFFD8) return out; /* JPEG only */
+    let off=2;
+    while(off+4<=v.byteLength){
+      const marker=v.getUint16(off); if((marker&0xFF00)!==0xFF00) break;
+      const size=v.getUint16(off+2);
+      if(marker===0xFFE1 && v.getUint32(off+4)===0x45786966){ /* "Exif" */
+        const tiff=off+10, le=v.getUint16(tiff)===0x4949;
+        const u16=o=>v.getUint16(tiff+o,le), u32=o=>v.getUint32(tiff+o,le);
+        const typeSize={1:1,2:1,3:2,4:4,5:8,7:1,9:4,10:8};
+        function readIFD(ifdOff){
+          const tags={}, n=u16(ifdOff);
+          for(let i=0;i<n;i++){
+            const e=ifdOff+2+i*12, tag=u16(e), type=u16(e+2), count=u32(e+4);
+            const bytes=(typeSize[type]||1)*count;
+            const valOff=bytes<=4?e+8:u32(e+8);
+            tags[tag]={type,count,valOff};
           }
-        );
+          return tags;
+        }
+        function ascii(t){
+          let s=""; for(let i=0;i<t.count;i++){ const c=v.getUint8(tiff+t.valOff+i); if(!c)break; s+=String.fromCharCode(c); } return s.trim();
+        }
+        function rationals(t){
+          const r=[]; for(let i=0;i<t.count;i++){ const num=u32(t.valOff+i*8), den=u32(t.valOff+i*8+4); r.push(den?num/den:0); } return r;
+        }
+        const ifd0=readIFD(u32(4));
+        if(ifd0[0x8769]){ /* Exif IFD */
+          const ex=readIFD(u32(ifd0[0x8769].valOff));
+          const dtTag=ex[0x9003]||ex[0x9004];
+          if(dtTag) out.datetime=ascii(dtTag);
+        }
+        if(!out.datetime && ifd0[0x0132]) out.datetime=ascii(ifd0[0x0132]);
+        if(ifd0[0x8825]){ /* GPS IFD */
+          const gps=readIFD(u32(ifd0[0x8825].valOff));
+          if(gps[2]&&gps[4]){
+            const la=rationals(gps[2]), lo=rationals(gps[4]);
+            let lat=la[0]+la[1]/60+la[2]/3600, lng=lo[0]+lo[1]/60+lo[2]/3600;
+            if(gps[1]&&ascii(gps[1])==="S") lat=-lat;
+            if(gps[3]&&ascii(gps[3])==="W") lng=-lng;
+            if(lat||lng){ out.lat=lat; out.lng=lng; }
+          }
+        }
+        break;
       }
+      off+=2+size;
     }
+  }catch(e){ /* no EXIF — fine */ }
+  return out;
+}
+function applyPhotoMeta(file){
+  file.arrayBuffer().then(buf=>{
+    const ex=parseExif(buf), bits=[];
+    let when=null;
+    if(ex.datetime){
+      const m=ex.datetime.match(/(\d{4}):(\d{2}):(\d{2})[ ](\d{2}):(\d{2})/);
+      if(m) when=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]);
+    }
+    if(!when && file.lastModified && Date.now()-file.lastModified>3600000) when=new Date(file.lastModified);
+    if(when && !isNaN(when)){
+      const pad=n=>String(n).padStart(2,"0");
+      $("catch-datetime").value=when.getFullYear()+"-"+pad(when.getMonth()+1)+"-"+pad(when.getDate())+"T"+pad(when.getHours())+":"+pad(when.getMinutes());
+      bits.push("date & time");
+    }
+    if(ex.lat!==undefined){
+      $("catch-lat").value=ex.lat.toFixed(6); $("catch-lng").value=ex.lng.toFixed(6);
+      $("gps-status").textContent="Photo GPS "+ex.lat.toFixed(5)+", "+ex.lng.toFixed(5)+" (from photo)";
+      bits.push("location");
+    }
+    if(bits.length) toast("Photo added — filled in "+bits.join(" and ")+" from the photo");
+  }).catch(()=>{});
+}
+function handleCatchPhoto(f){
+  if(!f) return;
+  resizePhoto(f,data=>{ currentPhoto=data; const im=$("catch-photo"); im.src=data; im.classList.remove("hidden"); $("photo-placeholder").classList.add("hidden"); $("btn-identify").classList.remove("hidden"); $("id-results").innerHTML=""; });
+  applyPhotoMeta(f);
+}
+$("photo-area").addEventListener("click",()=>$("photo-input").click());
+$("btn-photo-camera").addEventListener("click",()=>$("photo-input").click());
+$("btn-photo-gallery").addEventListener("click",()=>$("photo-gallery-input").click());
+$("photo-input").addEventListener("change",e=>handleCatchPhoto(e.target.files[0]));
+$("photo-gallery-input").addEventListener("change",e=>handleCatchPhoto(e.target.files[0]));
+$("lic-photo-area").addEventListener("click",()=>$("lic-photo-input").click());
+$("lic-photo-input").addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f) return;
+  resizePhoto(f,data=>{ licencePhoto=data; const im=$("lic-photo"); im.src=data; im.classList.remove("hidden"); $("lic-photo-placeholder").classList.add("hidden"); });
+});
 
-    function saveCatch() {
-      const species = speciesSelect.value;
-      if (!species) {
-        showToast('Please select a species 🐟');
-        return;
-      }
-      
-      const entry = {
-        id: Date.now().toString(36),
-        species,
-        weight: parseFloat(document.getElementById('catch-weight').value) || 0,
-        length: parseFloat(document.getElementById('catch-length').value) || 0,
-        notes: document.getElementById('catch-notes').value,
-        photo: currentPhoto,
-        location: currentLocation,
-        timestamp: new Date().toISOString()
-      };
-      
-      catches.unshift(entry);
-      localStorage.setItem('fishr_catches', JSON.stringify(catches));
-      
-      // Reset form
-      currentPhoto = null;
-      catchPhoto.src = '';
-      catchPhoto.classList.add('hidden');
-      photoPlaceholder.classList.remove('hidden');
-      document.getElementById('catch-weight').value = '';
-      document.getElementById('catch-length').value = '';
-      document.getElementById('catch-notes').value = '';
-      speciesSelect.value = '';
-      
-      showToast('Catch saved! 🐟');
-      showTab('log');
-    }
+/* ---------- GPS ---------- */
+$("btn-gps").addEventListener("click",()=>{
+  if(!navigator.geolocation){ $("gps-status").textContent="GPS not available on this device — type coordinates manually."; return; }
+  $("gps-status").textContent="Finding you…";
+  navigator.geolocation.getCurrentPosition(p=>{
+    $("catch-lat").value=p.coords.latitude.toFixed(6);
+    $("catch-lng").value=p.coords.longitude.toFixed(6);
+    $("gps-status").textContent="GPS "+p.coords.latitude.toFixed(5)+", "+p.coords.longitude.toFixed(5)+" (±"+Math.round(p.coords.accuracy)+" m)";
+  },err=>{ $("gps-status").textContent="GPS failed ("+err.message+") — type coordinates manually or save without."; },
+  {enableHighAccuracy:true,timeout:15000});
+});
 
-    function renderCatchLog() {
-      if (catches.length === 0) {
-        catchList.innerHTML = '';
-        catchEmpty.classList.remove('hidden');
-        return;
-      }
-      
-      catchEmpty.classList.add('hidden');
-      catchList.innerHTML = catches.map(c => `
-        <div class="catch-item">
-          ${c.photo ? `<img src="${c.photo}" alt="${c.species}">` : '<div style="width:60px;height:60px;background:#0f2847;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;">🐟</div>'}
-          <div class="catch-info">
-            <div class="catch-species">${c.species}</div>
-            <div class="catch-meta">
-              ${c.weight ? c.weight + ' kg' : ''} ${c.length ? c.length + ' cm' : ''}
-              <br>${new Date(c.timestamp).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
-            </div>
-          </div>
-        </div>
-      `).join('');
-    }
+/* ---------- moon phase (local synodic calc) ---------- */
+function moonPhase(date){
+  const synodic=29.53058867, knownNew=Date.UTC(2000,0,6,18,14);
+  let age=((date.getTime()-knownNew)/86400000)%synodic; if(age<0)age+=synodic;
+  const illum=Math.round((1-Math.cos(2*Math.PI*age/synodic))/2*100);
+  const names=["New Moon","Waxing Crescent","First Quarter","Waxing Gibbous","Full Moon","Waning Gibbous","Last Quarter","Waning Crescent"];
+  const name=names[Math.floor(((age/synodic)*8)+0.5)%8];
+  return {ageDays:Math.round(age*10)/10, illumination:illum, name};
+}
 
-    function saveLicense() {
-      license = {
-        name: document.getElementById('edit-name').value || 'Your Name',
-        number: document.getElementById('edit-number').value || '---',
-        class: document.getElementById('edit-class').value || '---',
-        expiry: document.getElementById('edit-expiry').value || '---'
-      };
-      localStorage.setItem('fishr_license', JSON.stringify(license));
-      loadLicense();
-      showToast('License saved! 📋');
-    }
+/* ---------- conditions: Open-Meteo marine + forecast ---------- */
+function nearestHourIndex(times, target){
+  let best=0,bd=Infinity;
+  times.forEach((t,i)=>{ const d=Math.abs(new Date(t).getTime()-target.getTime()); if(d<bd){bd=d;best=i;} });
+  return best;
+}
+async function fetchConditions(lat,lng,when){
+  const dateStr=when.toISOString().slice(0,10);
+  const marineUrl="https://marine-api.open-meteo.com/v1/marine?latitude="+lat+"&longitude="+lng+
+    "&hourly=sea_level_height_msl,wave_height,sea_surface_temperature&start_date="+dateStr+"&end_date="+dateStr+"&timezone=UTC";
+  const windUrl="https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lng+
+    "&hourly=wind_speed_10m,wind_direction_10m&start_date="+dateStr+"&end_date="+dateStr+"&timezone=UTC";
+  const [mRes,wRes]=await Promise.all([fetch(marineUrl),fetch(windUrl)]);
+  if(!mRes.ok) throw new Error("marine API "+mRes.status);
+  const m=await mRes.json(); let wind=null;
+  if(wRes.ok){ const w=await wRes.json();
+    if(w.hourly&&w.hourly.time){ const wi=nearestHourIndex(w.hourly.time,when);
+      wind={speedKmh:w.hourly.wind_speed_10m?w.hourly.wind_speed_10m[wi]:null,
+            directionDeg:w.hourly.wind_direction_10m?w.hourly.wind_direction_10m[wi]:null}; } }
+  const h=m.hourly; if(!h||!h.time) throw new Error("no marine data for that spot/time");
+  const i=nearestHourIndex(h.time,when);
+  const lvl=h.sea_level_height_msl?h.sea_level_height_msl[i]:null;
+  let tideDirection=null;
+  if(h.sea_level_height_msl){
+    const prev=h.sea_level_height_msl[Math.max(0,i-1)], next=h.sea_level_height_msl[Math.min(h.time.length-1,i+1)];
+    if(prev!=null&&next!=null) tideDirection=next>prev?"rising":(next<prev?"falling":"slack");
+  }
+  return {
+    fetchedAt:new Date().toISOString(),
+    tideHeightM:lvl, tideDirection,
+    waveHeightM:h.wave_height?h.wave_height[i]:null,
+    seaTempC:h.sea_surface_temperature?h.sea_surface_temperature[i]:null,
+    windSpeedKmh:wind?wind.speedKmh:null, windDirectionDeg:wind?wind.directionDeg:null,
+    moon:moonPhase(when), source:"Open-Meteo Marine + forecast"
+  };
+}
+function compass(deg){ if(deg==null)return""; return ["N","NE","E","SE","S","SW","W","NW"][Math.round(deg/45)%8]; }
+function conditionsLine(c){
+  if(!c) return "";
+  const bits=[];
+  if(c.tideHeightM!=null) bits.push("Tide "+Number(c.tideHeightM).toFixed(2)+" m"+(c.tideDirection?" "+c.tideDirection:""));
+  if(c.waveHeightM!=null) bits.push("Swell "+Number(c.waveHeightM).toFixed(1)+" m");
+  if(c.seaTempC!=null) bits.push("Sea "+Number(c.seaTempC).toFixed(1)+"°C");
+  if(c.windSpeedKmh!=null) bits.push("Wind "+Math.round(c.windSpeedKmh)+" km/h "+compass(c.windDirectionDeg));
+  if(c.moon) bits.push("Moon "+c.moon.name+" "+c.moon.illumination+"%");
+  return bits.join(" · ");
+}
+function formLatLngWhen(){
+  const lat=parseFloat($("catch-lat").value), lng=parseFloat($("catch-lng").value);
+  const when=$("catch-datetime").value?new Date($("catch-datetime").value):new Date();
+  return {lat,lng,when};
+}
+$("btn-conditions").addEventListener("click",async()=>{
+  const {lat,lng,when}=formLatLngWhen(), box=$("conditions-preview");
+  if(isNaN(lat)||isNaN(lng)){ box.innerHTML='<div class="notice warn">Add a location first (GPS or coordinates) so conditions can be fetched.</div>'; return; }
+  box.innerHTML='<div class="notice info">Fetching conditions…</div>';
+  try{ previewConditions=await fetchConditions(lat,lng,when);
+    box.innerHTML='<div class="notice good">Conditions: '+esc(conditionsLine(previewConditions))+"</div>";
+  }catch(e){ previewConditions=null;
+    box.innerHTML='<div class="notice warn">Couldn\'t fetch conditions ('+esc(e.message)+'). You can still save — stamp it later.</div>'; }
+});
 
-    function loadLicense() {
-      const name = license.name || 'Your Name';
-      const initials = name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2) || 'ST';
-      
-      document.getElementById('license-name').textContent = name;
-      document.getElementById('license-initials').textContent = initials;
-      document.getElementById('license-number').textContent = 'No: ' + (license.number || '---');
-      document.getElementById('license-class').textContent = 'Class: ' + (license.class || '---');
-      document.getElementById('license-expiry').textContent = 'Expires: ' + (license.expiry || '---');
-      
-      document.getElementById('edit-name').value = name === 'Your Name' ? '' : name;
-      document.getElementById('edit-number').value = license.number || '';
-      document.getElementById('edit-class').value = license.class || '';
-      document.getElementById('edit-expiry').value = license.expiry || '';
-    }
+/* ---------- save catch (never blocked by network) ---------- */
+$("btn-save").addEventListener("click",async()=>{
+  const species=chosenSpecies();
+  if(!species){ toast("Pick or type a species first"); spSearch.focus(); return; }
+  const {lat,lng,when}=formLatLngWhen();
+  const entry={
+    id:uid(), species,
+    weight:parseFloat($("catch-weight").value)||null,
+    length:parseFloat($("catch-length").value)||null,
+    kept:keptState==="kept",
+    datetime:when.toISOString(),
+    photo:currentPhoto||null,
+    lat:isNaN(lat)?null:lat, lng:isNaN(lng)?null:lng,
+    spotName:$("spot-name").value.trim()||null,
+    notes:$("catch-notes").value.trim()||null,
+    conditions:previewConditions||null,
+    conditionsPending:!previewConditions && !isNaN(lat) && !isNaN(lng)
+  };
+  catches.unshift(entry);
+  if(!saveCatches()){ catches.shift(); return; }
+  toast("Catch saved");
+  /* reset form */
+  currentPhoto=null; previewConditions=null;
+  $("catch-photo").classList.add("hidden"); $("photo-placeholder").classList.remove("hidden"); $("btn-identify").classList.add("hidden"); $("id-results").innerHTML="";
+  ["species-search","catch-weight","catch-length","catch-notes","spot-name"].forEach(id=>$(id).value="");
+  spValue.value=""; $("minsize-note").innerHTML=""; $("conditions-preview").innerHTML="";
+  setNow();
+  /* background stamp attempt */
+  if(entry.conditionsPending){
+    try{ entry.conditions=await fetchConditions(entry.lat,entry.lng,new Date(entry.datetime));
+      entry.conditionsPending=false; saveCatches(); toast("Conditions stamped");
+    }catch(e){ /* stays pending, retry from Catches tab */ }
+  }
+});
+function setNow(){
+  const d=new Date(), pad=n=>String(n).padStart(2,"0");
+  $("catch-datetime").value=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes());
+}
 
-    function showSpeciesModal() {
-      const list = document.getElementById('species-list');
-      list.innerHTML = SPECIES.map(s => `
-        <div class="species-item" data-species="${s}">${s}</div>
-      `).join('');
-      
-      list.querySelectorAll('.species-item').forEach(item => {
-        item.addEventListener('click', () => {
-          speciesSelect.value = item.dataset.species;
-          hideSpeciesModal();
-        });
-      });
-      
-      document.getElementById('species-modal').classList.add('show');
+/* ---------- catches list ---------- */
+function catchMeta(c){
+  const bits=[fmtDate(c.datetime)];
+  if(c.weight)bits.push(c.weight+" kg"); if(c.length)bits.push(c.length+" cm");
+  if(c.spotName)bits.push(c.spotName);
+  return bits.join(" · ");
+}
+function renderCatches(){
+  const box=$("catch-list");
+  if(!catches.length){ box.innerHTML='<div class="empty"><span class="big">Empty tray</span>No catches yet.<br>Log your first one from the Log tab.</div>'; return; }
+  box.innerHTML=catches.map(c=>
+    '<div class="catch">'+
+    (c.photo?'<img src="'+c.photo+'" alt="">':'<div class="noimg"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 32c10-13 24-19 38-16l14-9-4 17 4 16-14-8C28 51 14 45 4 32Z"/><circle cx="20" cy="28" r="3" fill="currentColor"/><path d="M34 20c5 7 5 17 0 24"/></svg></div>')+
+    '<div style="flex:1;min-width:0"><h3>'+esc(c.species)+
+      '<span class="badge '+(c.kept?"":"rel")+'">'+(c.kept?"Kept":"Released")+"</span>"+
+      (c.conditionsPending?'<span class="badge pend">conditions pending</span>':"")+"</h3>"+
+    '<div class="meta">'+esc(catchMeta(c))+"</div>"+
+    (c.conditions?'<div class="meta">Conditions: '+esc(conditionsLine(c.conditions))+"</div>":"")+
+    (c.notes?'<div class="meta">'+esc(c.notes)+"</div>":"")+
+    '<div class="actions">'+
+      '<button class="btn-secondary btn-small" data-share="'+c.id+'">Share card</button>'+
+      (c.conditionsPending?'<button class="btn-secondary btn-small" data-stamp="'+c.id+'">Stamp conditions</button>':"")+
+      '<button class="btn-danger btn-small" data-del="'+c.id+'">Delete</button>'+
+    "</div></div></div>").join("");
+  box.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{
+    const c=catches.find(x=>x.id===b.dataset.del);
+    if(confirm("Delete this "+(c?c.species:"")+" catch? This can't be undone.")){
+      catches=catches.filter(x=>x.id!==b.dataset.del); saveCatches(); renderCatches(); toast("Deleted");
     }
+  }));
+  box.querySelectorAll("[data-share]").forEach(b=>b.addEventListener("click",()=>{
+    const c=catches.find(x=>x.id===b.dataset.share); if(c) shareCard(c);
+  }));
+  box.querySelectorAll("[data-stamp]").forEach(b=>b.addEventListener("click",async()=>{
+    const c=catches.find(x=>x.id===b.dataset.stamp); if(!c)return;
+    b.textContent="Fetching…";
+    try{ c.conditions=await fetchConditions(c.lat,c.lng,new Date(c.datetime)); c.conditionsPending=false;
+      saveCatches(); renderCatches(); toast("Conditions stamped");
+    }catch(e){ toast("Still no conditions — check signal and retry"); renderCatches(); }
+  }));
+}
 
-    function hideSpeciesModal() {
-      document.getElementById('species-modal').classList.remove('show');
+/* ---------- share card 1080x1350 ---------- */
+async function shareCard(c){
+  const W=1080,H=1350,canvas=document.createElement("canvas"); canvas.width=W; canvas.height=H;
+  const x=canvas.getContext("2d");
+  const grad=x.createLinearGradient(0,0,0,H); grad.addColorStop(0,"#565f31"); grad.addColorStop(1,"#242812");
+  x.fillStyle=grad; x.fillRect(0,0,W,H);
+  if(c.photo){
+    await new Promise(res=>{ const img=new Image(); img.onload=()=>{
+      const s=Math.max(W/img.width,820/img.height), w=img.width*s, h=img.height*s;
+      x.drawImage(img,(W-w)/2,0,w,h); res(); }; img.onerror=res; img.src=c.photo; });
+    const fade=x.createLinearGradient(0,560,0,860); fade.addColorStop(0,"rgba(36,40,18,0)"); fade.addColorStop(1,"rgba(36,40,18,1)");
+    x.fillStyle=fade; x.fillRect(0,560,W,300);
+  } else { x.font="300px system-ui"; x.textAlign="center"; x.fillText("FISHR",W/2,480); }
+  x.textAlign="left"; x.fillStyle="#f48c06"; x.font="800 44px system-ui";
+  x.fillText("FISHR",56,880);
+  x.fillStyle="#f2e8c9"; x.font="800 84px system-ui";
+  wrapText(x,c.species,56,975,W-112,92,2);
+  x.font="600 52px system-ui"; x.fillStyle="#ffb25e";
+  const size=[c.weight?c.weight+" kg":null,c.length?c.length+" cm":null,c.kept?"Kept":"Released"].filter(Boolean).join("  ·  ");
+  x.fillText(size,56,1145);
+  x.font="400 40px system-ui"; x.fillStyle="#d8cf9f";
+  x.fillText(fmtDate(c.datetime)+(c.spotName?"  ·  "+c.spotName:""),56,1215);
+  if(c.conditions){ x.font="400 36px system-ui"; wrapText(x,conditionsLine(c.conditions),56,1280,W-112,44,2); }
+  canvas.toBlob(async blob=>{
+    if(!blob){ toast("Couldn't make the share card"); return; }
+    const file=new File([blob],"fishr-"+c.species.replace(/\s+/g,"-").toLowerCase()+".png",{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{ await navigator.share({files:[file],title:"FISHR catch",text:c.species+" — logged with FISHR"}); return; }
+      catch(e){ if(e.name==="AbortError")return; }
     }
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=file.name; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000); toast("Share card downloaded");
+  },"image/png");
+}
+function wrapText(x,text,px,py,maxW,lh,maxLines){
+  const words=String(text).split(" "); let line="",lines=0;
+  for(const w of words){ const test=line?line+" "+w:w;
+    if(x.measureText(test).width>maxW&&line){ x.fillText(line,px,py); py+=lh; lines++; line=w; if(lines>=maxLines-1)break; }
+    else line=test; }
+  if(line&&lines<maxLines)x.fillText(line,px,py);
+}
 
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 2500);
-    }
+/* ---------- stats ---------- */
+function renderStats(){
+  const box=$("stats-body");
+  if(!catches.length){ box.innerHTML='<div class="empty"><span class="big">No stats</span>No stats yet — log a catch first.</div>'; return; }
+  const speciesSet=new Set(catches.map(c=>c.species));
+  const totalKg=catches.reduce((s,c)=>s+(c.weight||0),0);
+  const released=catches.filter(c=>!c.kept).length;
+  /* personal bests */
+  const pb={};
+  catches.forEach(c=>{ const cur=pb[c.species];
+    const score=(c.weight||0)*1000+(c.length||0);
+    if(!cur||score>cur.score)pb[c.species]={c,score}; });
+  const pbRows=Object.keys(pb).sort().map(sp=>{ const c=pb[sp].c;
+    return "<tr><td>"+esc(sp)+"</td><td>"+(c.weight?c.weight+" kg":"—")+"</td><td>"+(c.length?c.length+" cm":"—")+"</td><td>"+fmtDate(c.datetime).split(",")[0]+"</td></tr>"; }).join("");
+  /* by month */
+  const months=Array(12).fill(0);
+  catches.forEach(c=>{ const d=new Date(c.datetime); if(!isNaN(d))months[d.getMonth()]++; });
+  const maxM=Math.max(...months,1), mNames=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const bestMonth=mNames[months.indexOf(Math.max(...months))];
+  const bars=months.map((n,i)=>'<div class="bar-row"><span class="bl">'+mNames[i]+'</span><div class="bar-track"><div class="bar-fill" style="width:'+Math.round(n/maxM*100)+'%"></div></div><span>'+n+"</span></div>").join("");
+  /* tide direction */
+  const tide={rising:0,falling:0,slack:0,unknown:0};
+  catches.forEach(c=>{ const d=c.conditions&&c.conditions.tideDirection; tide[d in tide?d:"unknown"]++; });
+  box.innerHTML=
+    '<div class="statgrid">'+
+    '<div class="stat"><div class="num">'+catches.length+'</div><div class="lbl">Total catches</div></div>'+
+    '<div class="stat"><div class="num">'+speciesSet.size+'</div><div class="lbl">Species</div></div>'+
+    '<div class="stat"><div class="num">'+totalKg.toFixed(1)+' kg</div><div class="lbl">Total weight logged</div></div>'+
+    '<div class="stat"><div class="num">'+released+'</div><div class="lbl">Released</div></div></div>'+
+    '<div class="card"><h2>Personal bests</h2><table><tr><th>Species</th><th>Weight</th><th>Length</th><th>Date</th></tr>'+pbRows+"</table></div>"+
+    '<div class="card"><h2>Catches by month</h2><p class="small">Best month: <strong>'+bestMonth+"</strong></p>"+bars+"</div>"+
+    '<div class="card"><h2>Catches by tide</h2><table>'+
+    "<tr><td>Rising tide</td><td>"+tide.rising+"</td></tr>"+
+    "<tr><td>Falling tide</td><td>"+tide.falling+"</td></tr>"+
+    "<tr><td>Slack</td><td>"+tide.slack+"</td></tr>"+
+    "<tr><td>No conditions stamped</td><td>"+tide.unknown+"</td></tr></table></div>";
+}
 
-    // Start
-    init();
-    
-    // Register Service Worker
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js')
-        .then(reg => console.log('SW registered'))
-        .catch(err => console.log('SW registration failed:', err));
+/* ---------- spots ---------- */
+function spotKey(c){
+  if(c.spotName)return "name:"+c.spotName.toLowerCase();
+  if(c.lat!=null&&c.lng!=null)return "geo:"+c.lat.toFixed(3)+","+c.lng.toFixed(3);
+  return null;
+}
+function groupSpots(){
+  const groups={};
+  catches.forEach(c=>{ const k=spotKey(c); if(!k)return;
+    if(!groups[k])groups[k]={key:k,name:spotNames[k]||c.spotName||null,lat:c.lat,lng:c.lng,list:[]};
+    groups[k].list.push(c);
+    if(groups[k].lat==null&&c.lat!=null){groups[k].lat=c.lat;groups[k].lng=c.lng;}
+  });
+  return Object.values(groups).sort((a,b)=>b.list.length-a.list.length);
+}
+function renderSpots(){
+  const groups=groupSpots(), list=$("spots-list"), canvas=$("spots-canvas"), x=canvas.getContext("2d");
+  x.clearRect(0,0,canvas.width,canvas.height);
+  const geo=groups.filter(g=>g.lat!=null&&g.lng!=null);
+  if(!geo.length){
+    x.fillStyle="#d8cf9f"; x.font="26px system-ui"; x.textAlign="center";
+    x.fillText("No located catches yet",canvas.width/2,canvas.height/2);
+  } else {
+    const lats=geo.map(g=>g.lat),lngs=geo.map(g=>g.lng);
+    let minLat=Math.min(...lats),maxLat=Math.max(...lats),minLng=Math.min(...lngs),maxLng=Math.max(...lngs);
+    if(maxLat-minLat<0.01){minLat-=0.005;maxLat+=0.005;} if(maxLng-minLng<0.01){minLng-=0.005;maxLng+=0.005;}
+    const pad=56;
+    x.strokeStyle="#a99f6d"; x.lineWidth=1;
+    for(let i=1;i<4;i++){ x.beginPath();x.moveTo(pad+(canvas.width-2*pad)*i/4,pad);x.lineTo(pad+(canvas.width-2*pad)*i/4,canvas.height-pad);x.stroke();
+      x.beginPath();x.moveTo(pad,pad+(canvas.height-2*pad)*i/4);x.lineTo(canvas.width-pad,pad+(canvas.height-2*pad)*i/4);x.stroke(); }
+    x.fillStyle="#d8cf9f"; x.font="700 24px system-ui"; x.textAlign="center"; x.fillText("N ↑",canvas.width-40,36);
+    geo.forEach(g=>{
+      const px=pad+(g.lng-minLng)/(maxLng-minLng)*(canvas.width-2*pad);
+      const py=canvas.height-pad-(g.lat-minLat)/(maxLat-minLat)*(canvas.height-2*pad);
+      const r=12+Math.min(22,g.list.length*3);
+      x.beginPath(); x.arc(px,py,r,0,Math.PI*2); x.fillStyle="rgba(232,93,4,.9)"; x.fill();
+      x.strokeStyle="#171a0d"; x.lineWidth=3; x.stroke();
+      x.fillStyle="#fff8e6"; x.font="800 22px system-ui"; x.fillText(String(g.list.length),px,py+8);
+      x.fillStyle="#f2e8c9"; x.font="600 20px system-ui";
+      x.fillText(g.name||g.lat.toFixed(3)+","+g.lng.toFixed(3),px,py+r+26);
+    });
+  }
+  if(!groups.length){ list.innerHTML='<div class="empty"><span class="big">No marks</span>No spots yet. Log a catch with GPS or a spot name and it will appear here.</div>'; return; }
+  list.innerHTML=groups.map(g=>{
+    const best=g.list.slice().sort((a,b)=>((b.weight||0)*1000+(b.length||0))-((a.weight||0)*1000+(a.length||0)))[0];
+    const label=g.name||(g.lat!=null?g.lat.toFixed(4)+", "+g.lng.toFixed(4):"Unnamed spot");
+    return '<div class="card"><h2>'+esc(label)+'</h2>'+
+      '<p class="small">'+g.list.length+" catch"+(g.list.length===1?"":"es")+
+      (best?' · Best: '+esc(best.species)+(best.weight?" "+best.weight+" kg":"")+(best.length?" "+best.length+" cm":""):"")+"</p>"+
+      '<div class="row"><input type="text" placeholder="Name this spot" value="'+esc(spotNames[g.key]||"")+'" data-spotname="'+esc(g.key)+'">'+
+      '<button class="btn-secondary" style="flex:0 0 auto" data-savespot="'+esc(g.key)+'">Save name</button></div></div>';
+  }).join("");
+  list.querySelectorAll("[data-savespot]").forEach(b=>b.addEventListener("click",()=>{
+    const inp=list.querySelector('[data-spotname="'+CSS.escape(b.dataset.savespot)+'"]');
+    spotNames[b.dataset.savespot]=inp.value.trim();
+    localStorage.setItem("fishr_spot_names",JSON.stringify(spotNames));
+    renderSpots(); toast("Spot name saved");
+  }));
+}
+
+/* ---------- licence ---------- */
+function renderLicence(){
+  const box=$("licence-display");
+  $("lic-name").value=licence.name||""; $("lic-number").value=licence.number||"";
+  $("lic-type").value=licence.type||""; $("lic-expiry").value=licence.expiry||"";
+  if(licencePhoto){ const im=$("lic-photo"); im.src=licencePhoto; im.classList.remove("hidden"); $("lic-photo-placeholder").classList.add("hidden"); }
+  if(!licence.name&&!licence.number&&!licence.expiry){
+    box.innerHTML='<div class="notice info">No licence saved yet. Add your details below so expiry warnings work and your licence card is one tap away.</div>'; return;
+  }
+  let warn="";
+  if(licence.expiry){
+    const days=Math.ceil((new Date(licence.expiry+"T23:59:59")-new Date())/86400000);
+    if(days<0)warn='<div class="notice bad">Licence expired '+Math.abs(days)+" day"+(Math.abs(days)===1?"":"s")+" ago ("+esc(licence.expiry)+"). Renew before fishing.</div>";
+    else if(days<=30)warn='<div class="notice warn">Licence expires in '+days+" day"+(days===1?"":"s")+" ("+esc(licence.expiry)+"). Time to renew.</div>";
+    else warn='<div class="notice good">Licence valid — '+days+" days left (expires "+esc(licence.expiry)+").</div>";
+  }
+  box.innerHTML=warn+'<div class="lic-card">'+
+    (licence.photo?'<img src="'+licence.photo+'" alt="">':"")+
+    "<h3>"+esc(licence.name||"Fishing licence")+"</h3>"+
+    '<div class="small" style="color:#d7f3ee">'+
+    (licence.number?"No. "+esc(licence.number)+"<br>":"")+
+    (licence.type?esc(licence.type)+"<br>":"")+
+    (licence.expiry?"Expires "+esc(licence.expiry):"")+"</div></div>";
+}
+$("btn-save-licence").addEventListener("click",()=>{
+  licence={name:$("lic-name").value.trim(),number:$("lic-number").value.trim(),
+           type:$("lic-type").value,expiry:$("lic-expiry").value,photo:licencePhoto||null};
+  try{ localStorage.setItem("fishr_license",JSON.stringify(licence)); toast("Licence saved"); }
+  catch(e){ toast("Storage full — export a backup first"); }
+  renderLicence();
+});
+
+/* ---------- backup export / import / storage ---------- */
+$("btn-export").addEventListener("click",()=>{
+  const data={app:"FISHR",version:2,exportedAt:new Date().toISOString(),
+              catches,license:licence,spotNames};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="fishr-backup-"+new Date().toISOString().slice(0,10)+".json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000); toast("Backup downloaded");
+});
+$("btn-import").addEventListener("click",()=>$("import-input").click());
+$("import-input").addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    let data; try{ data=JSON.parse(reader.result); }catch(err){ toast("That file isn't a FISHR backup"); return; }
+    const incoming=Array.isArray(data)?data:(data.catches||[]);
+    if(!Array.isArray(incoming)){ toast("No catches found in that backup"); return; }
+    const replace=confirm("Import "+incoming.length+" catches.\n\nOK = REPLACE everything currently in the app.\nCancel = MERGE with existing catches (duplicates skipped).");
+    if(replace){ catches=incoming; }
+    else{ const ids=new Set(catches.map(c=>c.id));
+      incoming.forEach(c=>{ if(!ids.has(c.id))catches.push(c); });
+      catches.sort((a,b)=>new Date(b.datetime)-new Date(a.datetime)); }
+    if(data.license&&(replace||!licence.number))licence=data.license;
+    if(data.spotNames)spotNames=Object.assign({},spotNames,data.spotNames);
+    saveCatches();
+    try{ localStorage.setItem("fishr_license",JSON.stringify(licence));
+         localStorage.setItem("fishr_spot_names",JSON.stringify(spotNames)); }catch(err){}
+    licencePhoto=licence.photo||null;
+    renderLicence(); updateStorageInfo(); toast("Import done — "+catches.length+" catches in app");
+  };
+  reader.readAsText(f); e.target.value="";
+});
+async function updateStorageInfo(){
+  let txt="Catches stored: "+catches.length+". ";
+  try{
+    const used=(localStorage.getItem("fishr_catches")||"").length+(localStorage.getItem("fishr_license")||"").length;
+    txt+="FISHR data ≈ "+(used/1024).toFixed(0)+" KB. ";
+    if(navigator.storage&&navigator.storage.estimate){
+      const est=await navigator.storage.estimate();
+      if(est.quota)txt+="Browser storage ≈ "+((est.usage||0)/1048576).toFixed(1)+" MB of "+(est.quota/1048576).toFixed(0)+" MB.";
     }
-  </script>
+  }catch(e){}
+  $("storage-info").textContent=txt;
+}
+
+
+/* ---------- fish ID via Gemini (user's own free key) ---------- */
+const GEMINI_MODEL="gemini-2.5-flash";
+function geminiKey(){ return (localStorage.getItem("fishr_gemini_key")||"").trim(); }
+function refreshKeyUI(){
+  const has=!!geminiKey();
+  $("key-status").textContent=has?"Key saved on this device. Photo ID is ready.":"No key saved yet.";
+  $("btn-remove-key").classList.toggle("hidden",!has);
+  if(has)$("gemini-key").value="";
+}
+$("btn-save-key").addEventListener("click",()=>{
+  const k=$("gemini-key").value.trim();
+  if(!k){ toast("Paste your Gemini key first"); return; }
+  localStorage.setItem("fishr_gemini_key",k); refreshKeyUI(); toast("Gemini key saved on this device");
+});
+$("btn-remove-key").addEventListener("click",()=>{
+  localStorage.removeItem("fishr_gemini_key"); $("gemini-key").value=""; refreshKeyUI(); toast("Gemini key removed");
+});
+function buildGeminiRequest(photoDataUrl){
+  const base64=String(photoDataUrl).split(",")[1]||"";
+  const prompt="You are identifying a fish caught by a recreational angler in the Canary Islands, Atlantic Ocean. "+
+    "Choose only from this species list: "+SPECIES.join(", ")+". "+
+    "Return JSON only, no markdown, in exactly this shape: "+
+    '{"candidates":[{"species":"name from list","confidence":0,"feature":"one short distinguishing feature visible in the photo"}]} '+
+    "Give the top 3 most likely species, confidence 0-100 each. If no fish is visible or none match, return an empty candidates array.";
+  return {
+    url:"https://generativelanguage.googleapis.com/v1beta/models/"+GEMINI_MODEL+":generateContent",
+    body:{contents:[{parts:[
+      {inline_data:{mime_type:"image/jpeg",data:base64}},
+      {text:prompt}
+    ]}],generationConfig:{responseMimeType:"application/json",temperature:0.2}}
+  };
+}
+function parseGeminiCandidates(payload){
+  const parts=payload&&payload.candidates&&payload.candidates[0]&&payload.candidates[0].content&&payload.candidates[0].content.parts;
+  const text=Array.isArray(parts)?parts.map(p=>p.text||"").join(""):"";
+  if(!text) throw new Error("empty reply from Gemini");
+  let data;
+  try{ data=JSON.parse(text); }
+  catch(e){
+    const m=text.match(/\{[\s\S]*\}/);
+    if(!m) throw new Error("couldn't read Gemini's reply");
+    data=JSON.parse(m[0]);
+  }
+  const list=Array.isArray(data)?data:(data.candidates||[]);
+  return list.filter(c=>c&&SPECIES.includes(c.species)).slice(0,3).map(c=>({
+    species:c.species,
+    confidence:Math.max(0,Math.min(100,Math.round(Number(c.confidence)||0))),
+    feature:String(c.feature||"").slice(0,160)
+  }));
+}
+function goToKeySettings(){
+  document.querySelector('[data-tab="licence"]').click();
+  setTimeout(()=>{ $("settings-card").scrollIntoView({behavior:"smooth",block:"start"}); $("gemini-key").focus(); },80);
+}
+$("btn-identify").addEventListener("click",async()=>{
+  const box=$("id-results");
+  if(!currentPhoto){ toast("Add a photo first"); return; }
+  if(!geminiKey()){
+    box.innerHTML='<div class="notice warn">Fish ID needs your free Gemini key. Add it in Fish ID settings (Licence tab) — it stays on this device.</div>';
+    toast("Add your free Gemini key first"); goToKeySettings(); return;
+  }
+  const btn=$("btn-identify"); btn.disabled=true; btn.textContent="Identifying…";
+  box.innerHTML='<div class="notice info">Asking Gemini what this fish is…</div>';
+  try{
+    const req=buildGeminiRequest(currentPhoto);
+    const res=await fetch(req.url,{method:"POST",
+      headers:{"Content-Type":"application/json","x-goog-api-key":geminiKey()},
+      body:JSON.stringify(req.body)});
+    if(!res.ok){
+      let detail=""; try{ const e=await res.json(); detail=(e.error&&e.error.message)||""; }catch(_){}
+      if(res.status===400||res.status===401||res.status===403)
+        throw new Error("Gemini rejected the key ("+res.status+"). Check the key in Fish ID settings. "+detail);
+      if(res.status===429)
+        throw new Error("Gemini free quota hit for now (429). Wait a bit and try again.");
+      throw new Error("Gemini error "+res.status+". "+detail);
+    }
+    const candidates=parseGeminiCandidates(await res.json());
+    if(!candidates.length){
+      box.innerHTML='<div class="notice warn">Gemini couldn\'t match this photo to the Canary species list. Pick the species manually below.</div>';
+      return;
+    }
+    box.innerHTML='<p class="small"><strong>Gemini suggestions</strong> — tap the right one. Suggestion only: check before keeping or eating.</p>'+
+      candidates.map(c=>'<button type="button" class="id-plate" data-idsp="'+esc(c.species)+'"><span class="conf">'+c.confidence+'%</span><span class="sp">'+esc(c.species)+'</span>'+(c.feature?'<span class="why">'+esc(c.feature)+"</span>":"")+"</button>").join("")+
+      '<button type="button" class="btn-secondary" id="btn-id-none" style="width:100%">None of these — pick manually</button>';
+    box.querySelectorAll("[data-idsp]").forEach(b=>b.addEventListener("click",()=>{
+      spValue.value=b.dataset.idsp; spSearch.value=b.dataset.idsp;
+      spResults.classList.add("hidden"); checkMinSize();
+      box.innerHTML='<div class="notice good">Species set to '+esc(b.dataset.idsp)+'. Double-check it looks right before saving.</div>';
+      toast("Species: "+b.dataset.idsp);
+    }));
+    $("btn-id-none").addEventListener("click",()=>{ box.innerHTML=""; spSearch.focus(); showSpecies(""); });
+  }catch(e){
+    const offline=!navigator.onLine||e instanceof TypeError;
+    box.innerHTML='<div class="notice bad">'+esc(offline?"No connection — fish ID needs signal. Your photo and catch can still be saved, and you can pick the species manually.":e.message)+"</div>";
+    toast("Fish ID failed — pick manually");
+  }finally{ btn.disabled=false; btn.textContent="Identify this fish"; }
+});
+refreshKeyUI();
+
+/* ---------- init ---------- */
+setNow();
+renderLicence();
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+</script>
 </body>
 </html>
