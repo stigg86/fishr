@@ -1,4 +1,4 @@
-# FISHR 🎣
+# FISHR
 
 A free, offline-first catch-log web app (PWA) for shore and boat fishing in
 Tenerife and the Canary Islands. Log a catch in seconds — photo, species,
@@ -11,6 +11,12 @@ No account, no server, no tracking. Everything lives on your device.
 
 ## Features
 
+- **Fish identification** — with your own free Google Gemini API key
+  (see below), tap "Identify this fish" on a catch photo and FISHR asks
+  Gemini for its top 3 matches from the Canary species list, with
+  confidence and a distinguishing feature. Tap one to fill the species;
+  nothing is saved without your tap. Suggestion only — always check
+  before keeping or eating a fish.
 - **Log catch** — photo (auto-shrunk to max 1024 px JPEG before saving),
   searchable list of ~60 Atlantic/Canary species, weight/length,
   kept/released toggle, editable date/time, GPS location (with manual
@@ -51,8 +57,27 @@ No account, no server, no tracking. Everything lives on your device.
   limited and can be cleared by the browser/OS — **export a backup
   regularly** (Licence tab → Export backup) and keep the JSON somewhere
   safe. Import restores it on any device.
-- The only network calls are to Open-Meteo for conditions, sending just the
-  catch coordinates and date. No accounts, analytics or third-party CDNs.
+- Network calls: Open-Meteo for conditions (catch coordinates and date),
+  and — only when you tap "Identify this fish" — Google Gemini for photo
+  identification (see below). No accounts, analytics or third-party CDNs.
+
+## Fish ID: free Gemini key
+
+Photo identification uses Google's Gemini vision model
+(`gemini-2.5-flash`) with **your own free API key**:
+
+1. Open [Google AI Studio](https://aistudio.google.com/apikey) and sign in.
+2. Tap **Get API key** and create a key (free tier, no card needed).
+3. In FISHR, go to the Licence tab → **Fish ID settings**, paste the key
+   and save. It is stored only in this browser (`fishr_gemini_key`) and
+   can be removed there at any time.
+4. Add a catch photo and tap **Identify this fish**.
+
+**Privacy:** the key never leaves your device except to authenticate to
+Google. The catch photo is sent to Google only when you tap Identify.
+Google's free tier may use submitted content to improve its products —
+don't send anything sensitive. Identification needs a connection; offline,
+pick the species manually as before.
 
 ## Deploying on GitHub Pages (free)
 

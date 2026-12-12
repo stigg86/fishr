@@ -1,1 +1,31 @@
-{"background_color":"#041c2c","description":"Log catches with photo, species, tide, wind, swell and moon conditions. Private spots, stats, licence card and backup. Works offline.","display":"standalone","icons":[{"purpose":"any","sizes":"192x192","src":"./icon-192.png","type":"image/png"},{"purpose":"any","sizes":"512x512","src":"./icon-512.png","type":"image/png"},{"purpose":"maskable","sizes":"512x512","src":"./icon-512.png","type":"image/png"}],"name":"FISHR — Catch Log","orientation":"portrait","scope":"./","short_name":"FISHR","start_url":"./index.html","theme_color":"#06283d"}
+{
+  "background_color": "#2b3018",
+  "description": "Log catches with photo, fish ID, species, tide, wind, swell and moon conditions. Private marks, stats, licence card and backup. Works offline.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "./icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "./icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "./icon-512.png",
+      "type": "image/png"
+    }
+  ],
+  "name": "FISHR \u2014 Catch Log",
+  "orientation": "portrait",
+  "scope": "./",
+  "short_name": "FISHR",
+  "start_url": "./index.html",
+  "theme_color": "#39401f"
+}

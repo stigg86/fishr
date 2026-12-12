@@ -3,95 +3,121 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#06283d">
+<meta name="theme-color" content="#39401f">
 <title>FISHR — Catch Log</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png">
 <style>
-:root{--bg:#041c2c;--bg2:#06283d;--card:#0a3550;--card2:#0d4062;--ink:#eaf6ff;--muted:#9fc3d9;--accent:#ffb703;--accent2:#2ec4b6;--danger:#ff6b6b;--warn:#ffd166;--ok:#51cf66;--radius:16px}
+:root{--olive:#39401f;--olive2:#4a5228;--olive3:#2b3018;--khaki:#8a855f;--canvas:#6b6a4a;--cream:#f2e8c9;--paper:#efe3bd;--ink:#1d1f12;--orange:#e85d04;--orange2:#f48c06;--rust:#9d3b12;--steel:#565b4a;--danger:#b3261e;--ok:#3f6212;--warnbg:#f7d774}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
-body{background:linear-gradient(180deg,var(--bg2),var(--bg));color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding-bottom:92px}
-header{padding:18px 16px 6px;display:flex;align-items:baseline;gap:10px}
-header h1{margin:0;font-size:30px;letter-spacing:2px}
-header .tag{color:var(--muted);font-size:13px}
-main{padding:10px 14px;max-width:640px;margin:0 auto}
+body{background:
+ repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 1px,transparent 1px 4px),
+ repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px),
+ radial-gradient(circle at 18% 8%,rgba(242,232,201,.13),transparent 34%),
+ linear-gradient(180deg,#454c26,#2e3319 55%,#242812);
+ color:var(--cream);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding-bottom:98px}
+h1,h2,h3,nav button,.plate{font-family:Impact,"Arial Narrow Bold","Franklin Gothic Medium",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.09em;font-weight:400}
+header{margin:0;padding:16px 16px 14px;background:linear-gradient(180deg,#596233,#3d4423);border-bottom:5px solid #171a0d;box-shadow:inset 0 2px 0 rgba(242,232,201,.35),0 4px 0 rgba(0,0,0,.25);display:flex;align-items:center;gap:12px;position:relative}
+header:before,header:after{content:"";position:absolute;top:10px;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f5f0d8,#7c8068 45%,#222);box-shadow:inset 0 -2px 3px rgba(0,0,0,.7)}
+header:before{left:10px}header:after{right:10px}
+header h1{margin:0 0 0 18px;font-size:38px;line-height:1;color:var(--cream);text-shadow:2px 2px 0 #171a0d}
+header h1 span{color:var(--orange2)}
+header .tag{color:#d8cf9f;font-size:12px;text-transform:uppercase;letter-spacing:.18em;font-weight:800;border-left:3px solid var(--orange);padding-left:10px}
+main{padding:12px 12px 20px;max-width:660px;margin:0 auto}
 .tab{display:none}.tab.active{display:block}
-.card{background:var(--card);border:1px solid #14507a;border-radius:var(--radius);padding:16px;margin:12px 0}
-.card h2{margin:0 0 12px;font-size:18px}
-label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
-input,select,textarea{width:100%;padding:14px;font-size:16px;border-radius:12px;border:1px solid #1b5b86;background:#072a42;color:var(--ink)}
-textarea{min-height:70px;resize:vertical}
+.card{position:relative;background:
+ repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,transparent 1px 5px),
+ linear-gradient(180deg,#565f31,#424a24);
+ border:3px solid #191c0e;border-radius:6px;padding:18px 15px 16px;margin:16px 0;
+ box-shadow:inset 0 2px 0 rgba(242,232,201,.32),inset 0 -8px 18px rgba(0,0,0,.22),0 5px 0 rgba(0,0,0,.35)}
+.card:before,.card:after{content:"";position:absolute;top:8px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8dc,#8a8d72 48%,#20220f);box-shadow:inset 0 -2px 3px rgba(0,0,0,.75)}
+.card:before{left:8px}.card:after{right:8px}
+.card h2{display:inline-block;margin:-4px 0 14px 12px;padding:6px 14px 5px;background:var(--paper);color:var(--ink);font-size:19px;border:2px solid #191c0e;box-shadow:3px 3px 0 rgba(0,0,0,.45);transform:rotate(-.4deg)}
+label{display:block;font-size:12px;color:#e5d9a8;margin:15px 0 6px;text-transform:uppercase;letter-spacing:.14em;font-weight:900}
+input,select,textarea{width:100%;padding:15px 13px;font-size:17px;border-radius:3px;border:3px solid #191c0e;background:var(--paper);color:var(--ink);box-shadow:inset 0 3px 0 rgba(0,0,0,.16);font-weight:650}
+input:focus,select:focus,textarea:focus{outline:4px solid var(--orange2);outline-offset:1px}
+textarea{min-height:74px;resize:vertical}
 .row{display:flex;gap:10px}.row>*{flex:1}
-button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:15px 16px;font-size:16px;font-weight:700;min-height:52px}
-.btn-primary{background:var(--accent);color:#231600;width:100%}
-.btn-secondary{background:var(--card2);color:var(--ink);border:1px solid #1b5b86}
-.btn-small{padding:10px 12px;font-size:14px;min-height:44px}
-.btn-danger{background:#5a1f24;color:#ffd7d7}
-.photo-area{border:2px dashed #1b5b86;border-radius:var(--radius);min-height:190px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#072a42;text-align:center;color:var(--muted)}
-.photo-area img{width:100%;max-height:340px;object-fit:cover;display:block}
+button{font:inherit;cursor:pointer;border-radius:4px;padding:15px 14px;font-size:16px;font-weight:900;min-height:56px;border:3px solid #171a0d;box-shadow:0 5px 0 #171a0d,inset 0 2px 0 rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.045em}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #171a0d,inset 0 2px 0 rgba(255,255,255,.25)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn-primary{background:linear-gradient(180deg,#ff8a1f,var(--orange));color:#fff8e6;width:100%;font-size:18px;text-shadow:1px 1px 0 rgba(0,0,0,.45)}
+.btn-secondary{background:linear-gradient(180deg,#d8cf9f,#a99f6d);color:#22250f}
+.btn-small{padding:10px 11px;font-size:13px;min-height:48px}
+.btn-danger{background:linear-gradient(180deg,#c73a30,#8f1d17);color:#fff2e8}
+.photo-area{border:3px dashed #e5d9a8;outline:3px solid #191c0e;outline-offset:-9px;border-radius:4px;min-height:205px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 10px,transparent 10px 20px),#30361b;text-align:center;color:var(--cream);font-weight:900;text-transform:uppercase;letter-spacing:.1em;line-height:1.7}
+.photo-area svg{width:52px;height:52px;stroke:var(--orange2)}
+.photo-area img{width:100%;max-height:360px;object-fit:cover;display:block}
 .hidden{display:none!important}
-.toggle{display:flex;gap:0;border:1px solid #1b5b86;border-radius:12px;overflow:hidden}
-.toggle button{flex:1;background:#072a42;color:var(--muted);border-radius:0}
-.toggle button.on{background:var(--accent2);color:#03231f}
-.notice{border-radius:12px;padding:12px 14px;margin:12px 0;font-size:14px;line-height:1.45}
-.notice.warn{background:#4a3803;color:#ffe8a3;border:1px solid #8a6d1a}
-.notice.bad{background:#4a1414;color:#ffd7d7;border:1px solid #8a2a2a}
-.notice.good{background:#0d3a24;color:#b7f4c7;border:1px solid #1e6b3c}
-.notice.info{background:#0a3550;color:var(--muted);border:1px solid #14507a}
-.small{font-size:13px;color:var(--muted);line-height:1.5}
-nav{position:fixed;left:0;right:0;bottom:0;background:rgba(4,28,44,.97);border-top:1px solid #14507a;display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:20}
-nav button{flex:1;background:transparent;color:var(--muted);font-size:12px;font-weight:600;padding:8px 2px;min-height:56px;border-radius:12px}
-nav button .ico{display:block;font-size:21px;margin-bottom:2px}
-nav button.on{color:var(--accent);background:#0a3550}
-.catch{display:flex;gap:12px;background:var(--card);border:1px solid #14507a;border-radius:var(--radius);padding:12px;margin:10px 0}
-.catch img{width:84px;height:84px;border-radius:12px;object-fit:cover;background:#072a42;flex:none}
-.catch .noimg{width:84px;height:84px;border-radius:12px;background:linear-gradient(135deg,#0d4062,#2ec4b6);display:flex;align-items:center;justify-content:center;font-size:34px;flex:none}
-.catch h3{margin:0 0 3px;font-size:17px}
-.catch .meta{font-size:13px;color:var(--muted);line-height:1.5}
-.catch .actions{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
-.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;background:#0d4062;color:var(--accent2);margin-left:6px;vertical-align:middle}
-.badge.rel{background:#123c2e;color:#7bf1a8}.badge.pend{background:#4a3803;color:var(--warn)}
-.empty{text-align:center;color:var(--muted);padding:38px 18px;line-height:1.6}
-.empty .big{font-size:46px;display:block;margin-bottom:8px}
-.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:var(--card);border:1px solid #14507a;border-radius:var(--radius);padding:16px;text-align:center}
-.stat .num{font-size:30px;font-weight:800;color:var(--accent)}
-.stat .lbl{font-size:12px;color:var(--muted);margin-top:3px}
-table{width:100%;border-collapse:collapse;font-size:14px}
-td,th{padding:9px 6px;border-bottom:1px solid #14507a;text-align:left;vertical-align:top}
-th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
-.bar-row{display:flex;align-items:center;gap:9px;margin:7px 0;font-size:13px}
-.bar-row .bl{width:34px;color:var(--muted)}
-.bar-track{flex:1;background:#072a42;border-radius:99px;height:16px;overflow:hidden}
-.bar-fill{height:100%;background:var(--accent2);border-radius:99px;min-width:2px}
-canvas.plot{width:100%;height:auto;background:#072a42;border:1px solid #14507a;border-radius:var(--radius)}
-#toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:104px;background:#eaf6ff;color:#06283d;padding:13px 20px;border-radius:99px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw;text-align:center}
+.toggle{display:flex;border:3px solid #171a0d;box-shadow:0 4px 0 #171a0d}
+.toggle button{flex:1;background:#2b3018;color:#cfc48d;border:0;border-radius:0;box-shadow:none}
+.toggle button.on{background:var(--orange);color:#fff8e6;text-shadow:1px 1px 0 rgba(0,0,0,.4)}
+.notice{border:3px solid #171a0d;border-radius:3px;padding:12px 14px;margin:12px 0;font-size:15px;line-height:1.5;font-weight:650;box-shadow:4px 4px 0 rgba(0,0,0,.35)}
+.notice.warn{background:var(--warnbg);color:#3a2b00}.notice.bad{background:#f3b3a7;color:#4d0d08}
+.notice.good{background:#c9d68a;color:#243005}.notice.info{background:var(--paper);color:#33351c}
+.small{font-size:14px;color:#e0d3a0;line-height:1.55}
+.card .small strong{color:#fff3c4}
+nav{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(180deg,#4a5228,#2b3018);border-top:5px solid #14170a;display:flex;padding:7px 5px calc(7px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 -5px 0 rgba(0,0,0,.25)}
+nav button{flex:1;background:#39401f;color:#d8cf9f;font-size:12px;padding:7px 1px 6px;min-height:62px;border:3px solid #171a0d;border-bottom:0;border-radius:7px 7px 0 0;box-shadow:inset 0 3px 0 rgba(242,232,201,.25);margin:0 2px}
+nav button svg{display:block;width:25px;height:25px;margin:0 auto 3px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:square;stroke-linejoin:miter}
+nav button.on{color:#fff8e6;background:var(--orange);transform:translateY(-5px);box-shadow:0 5px 0 #171a0d,inset 0 3px 0 rgba(255,255,255,.4)}
+.catch{display:flex;gap:12px;background:linear-gradient(180deg,#565f31,#424a24);border:3px solid #191c0e;border-radius:5px;padding:12px;margin:12px 0;box-shadow:inset 0 2px 0 rgba(242,232,201,.3),0 5px 0 rgba(0,0,0,.35)}
+.catch img{width:88px;height:88px;border-radius:3px;object-fit:cover;background:#222;border:3px solid #171a0d;flex:none}
+.catch .noimg{width:88px;height:88px;border-radius:3px;background:repeating-linear-gradient(45deg,#596233 0 10px,#454c26 10px 20px);border:3px solid #171a0d;display:flex;align-items:center;justify-content:center;flex:none}
+.catch .noimg svg{width:48px;height:48px;stroke:var(--cream);fill:none;stroke-width:2}
+.catch h3{margin:0 0 4px;font-size:20px;color:#fff3c4}
+.catch .meta{font-size:14px;color:#e0d3a0;line-height:1.55}
+.catch .actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.badge{display:inline-block;padding:3px 8px;border:2px solid #171a0d;font-size:11px;font-weight:900;background:#d8cf9f;color:#22250f;margin-left:6px;vertical-align:middle;text-transform:uppercase;letter-spacing:.06em}
+.badge.rel{background:#a8bd67}.badge.pend{background:var(--warnbg)}
+.empty{text-align:center;color:#e0d3a0;padding:42px 18px;line-height:1.65;border:3px dashed #8a855f;margin:16px 0;background:rgba(0,0,0,.16);font-weight:700}
+.empty .big{display:block;font-family:Impact,"Arial Narrow Bold",sans-serif;font-size:30px;letter-spacing:.12em;color:var(--cream);margin-bottom:8px;text-transform:uppercase}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:14px}
+.stat{background:var(--paper);color:var(--ink);border:3px solid #171a0d;border-radius:4px;padding:16px 10px;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.4)}
+.stat .num{font-family:Impact,"Arial Narrow Bold",sans-serif;font-size:36px;color:var(--rust);letter-spacing:.04em}
+.stat .lbl{font-size:11px;color:#4a4a2c;margin-top:3px;text-transform:uppercase;letter-spacing:.12em;font-weight:900}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:10px 6px;border-bottom:2px dashed rgba(242,232,201,.35);text-align:left;vertical-align:top}
+th{color:#e5d9a8;font-size:11px;text-transform:uppercase;letter-spacing:.13em}
+.bar-row{display:flex;align-items:center;gap:9px;margin:8px 0;font-size:13px;font-weight:800}
+.bar-row .bl{width:36px;color:#e5d9a8;text-transform:uppercase}
+.bar-track{flex:1;background:#242812;border:2px solid #171a0d;height:18px;overflow:hidden}
+.bar-fill{height:100%;background:repeating-linear-gradient(45deg,var(--orange) 0 8px,#c44d03 8px 16px);min-width:2px}
+canvas.plot{width:100%;height:auto;background:#e8dcb4;border:3px solid #171a0d;border-radius:3px}
+#toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:112px;background:var(--paper);color:var(--ink);padding:14px 19px;border:3px solid #171a0d;border-radius:3px;font-weight:900;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center;box-shadow:5px 5px 0 rgba(0,0,0,.45)}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.lic-card{background:linear-gradient(135deg,#0d4062,#0a5c57);border-radius:20px;padding:20px;border:1px solid #2ec4b6}
-.lic-card h3{margin:0 0 4px;font-size:22px}
-.lic-card img{width:92px;height:92px;border-radius:14px;object-fit:cover;float:right;margin-left:12px}
-.species-results{max-height:230px;overflow:auto;border:1px solid #1b5b86;border-radius:12px;margin-top:6px;background:#072a42}
-.species-results button{display:block;width:100%;text-align:left;background:transparent;color:var(--ink);font-weight:500;padding:13px 14px;border-radius:0;border-bottom:1px solid #0d4062;min-height:48px}
-.species-results button:active{background:#0d4062}
-a{color:var(--accent2)}
+.lic-card{background:repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,transparent 1px 5px),linear-gradient(160deg,#d8cf9f,#a99f6d);color:var(--ink);border-radius:5px;padding:20px;border:3px solid #171a0d;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 6px 0 rgba(0,0,0,.4);margin:16px 0;overflow:hidden}
+.lic-card h3{margin:0 0 5px;font-size:27px}.lic-card .small{color:#33351c;font-weight:700}
+.lic-card img{width:96px;height:96px;border-radius:3px;object-fit:cover;float:right;margin-left:12px;border:3px solid #171a0d}
+.species-results{max-height:250px;overflow:auto;border:3px solid #171a0d;margin-top:6px;background:var(--paper);box-shadow:5px 5px 0 rgba(0,0,0,.35)}
+.species-results button{display:block;width:100%;text-align:left;background:transparent;color:var(--ink);font-weight:800;padding:14px;border:0;border-bottom:2px dashed #8a855f;border-radius:0;box-shadow:none;min-height:52px;text-transform:none;letter-spacing:0}
+.species-results button:active{background:#d8cf9f}
+a{color:#ffb25e;font-weight:800}
+.id-plate{display:block;width:100%;text-align:left;background:var(--paper);color:var(--ink);margin:10px 0;padding:13px 14px;text-transform:none;letter-spacing:0}
+.id-plate .sp{font-family:Impact,"Arial Narrow Bold",sans-serif;font-size:23px;text-transform:uppercase;letter-spacing:.07em}
+.id-plate .conf{float:right;background:var(--orange);color:#fff8e6;border:2px solid #171a0d;padding:3px 8px;font-weight:900}
+.id-plate .why{display:block;clear:both;font-weight:650;margin-top:5px;line-height:1.45}
+.key-row{display:flex;gap:10px}.key-row input{flex:1}.key-row button{flex:0 0 auto}
 </style>
 </head>
 <body>
-<header><h1>🎣 FISHR</h1><span class="tag">catch log · conditions · spots</span></header>
+<header><h1>FISH<span>R</span></h1><span class="tag">Catch log<br>Conditions · Spots</span></header>
 <main>
 
 <!-- LOG -->
 <section class="tab active" id="tab-log">
   <div class="card">
     <h2>Log a catch</h2>
-    <div class="photo-area" id="photo-area"><div id="photo-placeholder">📷<br>Tap to take a photo</div><img id="catch-photo" class="hidden" alt="Catch photo"></div>
+    <div class="photo-area" id="photo-area"><div id="photo-placeholder"><svg viewBox="0 0 64 64" fill="none" stroke-width="3"><rect x="6" y="18" width="52" height="36"/><circle cx="32" cy="36" r="10"/><path d="M22 18l5-8h10l5 8"/></svg><br>Tray lid — tap for photo</div><img id="catch-photo" class="hidden" alt="Catch photo"></div>
     <input type="file" id="photo-input" accept="image/*" capture="environment" class="hidden">
     <input type="file" id="photo-gallery-input" accept="image/*" class="hidden">
     <div class="row" style="margin-top:8px">
-      <button type="button" class="btn-secondary" id="btn-photo-camera">📷 Take photo</button>
-      <button type="button" class="btn-secondary" id="btn-photo-gallery">🖼️ Add old photo</button>
+      <button type="button" class="btn-secondary" id="btn-photo-camera">Take photo</button>
+      <button type="button" class="btn-secondary" id="btn-photo-gallery">Add old photo</button>
     </div>
     <p class="small">Forgot on the rocks? Add an old photo from your gallery at home — FISHR reads the date, time and location saved in the photo and fills them in for the tide &amp; weather stamp.</p>
+    <button type="button" class="btn-primary hidden" id="btn-identify" style="margin-top:12px">Identify this fish</button>
+    <div id="id-results"></div>
     <label for="species-search">Species</label>
     <input id="species-search" type="text" placeholder="Search species…" autocomplete="off">
     <div class="species-results hidden" id="species-results"></div>
@@ -112,7 +138,7 @@ a{color:var(--accent2)}
     <input id="spot-name" type="text" placeholder="e.g. Los Cristianos rocks">
     <label>Location</label>
     <div class="row">
-      <button type="button" class="btn-secondary" id="btn-gps">📍 Use GPS</button>
+      <button type="button" class="btn-secondary" id="btn-gps">Use GPS fix</button>
     </div>
     <p class="small" id="gps-status">No location yet. GPS is used for tide &amp; weather stamping and your private spots map.</p>
     <div class="row">
@@ -123,7 +149,7 @@ a{color:var(--accent2)}
     <textarea id="catch-notes" placeholder="Bait, rig, how it fought…"></textarea>
     <div id="conditions-preview"></div>
     <p></p>
-    <button type="button" class="btn-secondary" id="btn-conditions" style="width:100%">🌊 Fetch conditions preview</button>
+    <button type="button" class="btn-secondary" id="btn-conditions" style="width:100%">Fetch conditions</button>
     <p></p>
     <button type="button" class="btn-primary" id="btn-save">Save catch</button>
     <p class="small">Saving never waits for the network. If conditions can't be fetched (offline, no signal on the rocks), the catch saves anyway and you can stamp it later from the Catches tab.</p>
@@ -143,7 +169,7 @@ a{color:var(--accent2)}
 <!-- SPOTS -->
 <section class="tab" id="tab-spots">
   <div class="card">
-    <h2>🗺️ Your spots</h2>
+    <h2>Your marks</h2>
     <p class="small">Spots are grouped from your catch locations and stay on this device only — nothing is uploaded or shared. The plot is a simple relative map (north up), drawn offline with no map tiles.</p>
     <canvas class="plot" id="spots-canvas" width="640" height="440"></canvas>
   </div>
@@ -168,33 +194,43 @@ a{color:var(--accent2)}
     </select>
     <label for="lic-expiry">Expiry date</label><input id="lic-expiry" type="date">
     <label>Licence photo (optional)</label>
-    <div class="photo-area" id="lic-photo-area" style="min-height:120px"><div id="lic-photo-placeholder">🪪<br>Tap to add licence photo</div><img id="lic-photo" class="hidden" alt="Licence photo"></div>
+    <div class="photo-area" id="lic-photo-area" style="min-height:120px"><div id="lic-photo-placeholder">Licence photo<br>Tap to add</div><img id="lic-photo" class="hidden" alt="Licence photo"></div>
     <input type="file" id="lic-photo-input" accept="image/*" class="hidden">
     <p></p>
     <button type="button" class="btn-primary" id="btn-save-licence">Save licence</button>
   </div>
-  <div class="card">
-    <h2>💾 Backup &amp; data</h2>
-    <p class="small" id="storage-info">Storage: checking…</p>
-    <button type="button" class="btn-secondary" id="btn-export" style="width:100%">⬇️ Export backup (JSON)</button>
+  <div class="card" id="settings-card">
+    <h2>Fish ID settings</h2>
+    <p class="small">Photo identification uses Google Gemini. Get a free key: open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>, sign in, tap <strong>Get API key</strong>, create a key and paste it here. No card needed for the free tier.</p>
+    <label for="gemini-key">Gemini API key</label>
+    <div class="key-row"><input id="gemini-key" type="password" autocomplete="off" placeholder="Paste key here"><button type="button" class="btn-secondary" id="btn-save-key">Save</button></div>
     <p></p>
-    <button type="button" class="btn-secondary" id="btn-import" style="width:100%">⬆️ Import backup</button>
+    <button type="button" class="btn-danger btn-small hidden" id="btn-remove-key">Remove saved key</button>
+    <p class="small" id="key-status">No key saved yet.</p>
+    <p class="small"><strong>Privacy:</strong> your key is stored only in this browser on this device. When you tap “Identify this fish”, that catch photo is sent to Google for identification. Nothing is sent unless you tap the button. ID is a suggestion only — always check before keeping or eating a fish.</p>
+  </div>
+  <div class="card">
+    <h2>Backup &amp; data</h2>
+    <p class="small" id="storage-info">Storage: checking…</p>
+    <button type="button" class="btn-secondary" id="btn-export" style="width:100%">Export backup (JSON)</button>
+    <p></p>
+    <button type="button" class="btn-secondary" id="btn-import" style="width:100%">Import backup</button>
     <input type="file" id="import-input" accept="application/json,.json" class="hidden">
     <p class="small">Your catches, photos, spots and licence live only in this browser on this device. Export a backup regularly — if the browser clears site data, an export is the only way back.</p>
   </div>
   <div class="card">
-    <h2>📏 Minimum sizes</h2>
+    <h2>Minimum sizes</h2>
     <p class="small">Warnings use Canary Islands minimum sizes from Real Decreto 560/1995, Annex III (Canary caladero), for the species listed in the app. Rules change and differ between inshore and offshore waters — <strong>always check current rules</strong> before keeping a fish. FISHR warns, it never blocks.</p>
   </div>
 </section>
 </main>
 
 <nav id="tabbar">
-  <button data-tab="log" class="on"><span class="ico">➕</span>Log</button>
-  <button data-tab="catches"><span class="ico">🐟</span>Catches</button>
-  <button data-tab="stats"><span class="ico">📊</span>Stats</button>
-  <button data-tab="spots"><span class="ico">🗺️</span>Spots</button>
-  <button data-tab="licence"><span class="ico">🪪</span>Licence</button>
+  <button data-tab="log" class="on"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>Log</button>
+  <button data-tab="catches"><svg viewBox="0 0 24 24"><path d="M2 12c4-5 9-7 14-6l6-4-2 7 2 7-6-4c-5 1-10-1-14-6Z"/><circle cx="8" cy="10" r="1" fill="currentColor"/></svg>Catches</button>
+  <button data-tab="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Stats</button>
+  <button data-tab="spots"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11Z"/><circle cx="12" cy="10" r="3"/></svg>Marks</button>
+  <button data-tab="licence"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><circle cx="8" cy="11" r="2"/><path d="M5 17c1-2 5-2 6 0M14 9h5M14 13h5"/></svg>Licence</button>
 </nav>
 <div id="toast"></div>
 <script>
@@ -230,7 +266,7 @@ let currentPhoto = null, licencePhoto = licence.photo || null, keptState = "kept
 
 function saveCatches(){
   try{ localStorage.setItem("fishr_catches", JSON.stringify(catches)); return true; }
-  catch(e){ toast("⚠️ Storage full — export a backup and delete some photos"); return false; }
+  catch(e){ toast("Storage full — export a backup and delete some photos"); return false; }
 }
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),3200); }
 function fmtDate(iso){ const d=new Date(iso); return isNaN(d)?"":d.toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}); }
@@ -268,11 +304,11 @@ function checkMinSize(){
   const m=MIN_SIZE[sp], box=$("minsize-note");
   if(!m){ box.innerHTML=""; return; }
   let msg="";
-  if(m.cm && len>0 && len<m.cm) msg="⚠️ "+len+" cm is below the Canary minimum of "+m.cm+" cm for "+sp+". If kept, this may break the rules — check current rules. Consider releasing.";
-  else if(m.kg && wt>0 && wt<m.kg) msg="⚠️ "+wt+" kg is below the Canary minimum of "+m.kg+" kg for "+sp+". Check current rules. Consider releasing.";
-  else if(m.cm) msg="📏 Canary minimum for "+sp+": "+m.cm+" cm — check current rules.";
-  else if(m.kg) msg="📏 Canary minimum for "+sp+": "+m.kg+" kg — check current rules.";
-  box.innerHTML=msg?'<div class="notice '+(msg.startsWith("⚠️")?"warn":"info")+'">'+esc(msg)+"</div>":"";
+  if(m.cm && len>0 && len<m.cm) msg="WARNING: "+len+" cm is below the Canary minimum of "+m.cm+" cm for "+sp+". If kept, this may break the rules — check current rules. Consider releasing.";
+  else if(m.kg && wt>0 && wt<m.kg) msg="WARNING: "+wt+" kg is below the Canary minimum of "+m.kg+" kg for "+sp+". Check current rules. Consider releasing.";
+  else if(m.cm) msg="Canary minimum for "+sp+": "+m.cm+" cm — check current rules.";
+  else if(m.kg) msg="Canary minimum for "+sp+": "+m.kg+" kg — check current rules.";
+  box.innerHTML=msg?'<div class="notice '+(msg.startsWith("WARNING")?"warn":"info")+'">'+esc(msg)+"</div>":"";
 }
 $("catch-length").addEventListener("input",checkMinSize);
 $("catch-weight").addEventListener("input",checkMinSize);
@@ -367,7 +403,7 @@ function applyPhotoMeta(file){
     }
     if(ex.lat!==undefined){
       $("catch-lat").value=ex.lat.toFixed(6); $("catch-lng").value=ex.lng.toFixed(6);
-      $("gps-status").textContent="📍 "+ex.lat.toFixed(5)+", "+ex.lng.toFixed(5)+" (from photo)";
+      $("gps-status").textContent="Photo GPS "+ex.lat.toFixed(5)+", "+ex.lng.toFixed(5)+" (from photo)";
       bits.push("location");
     }
     if(bits.length) toast("Photo added — filled in "+bits.join(" and ")+" from the photo");
@@ -375,7 +411,7 @@ function applyPhotoMeta(file){
 }
 function handleCatchPhoto(f){
   if(!f) return;
-  resizePhoto(f,data=>{ currentPhoto=data; const im=$("catch-photo"); im.src=data; im.classList.remove("hidden"); $("photo-placeholder").classList.add("hidden"); });
+  resizePhoto(f,data=>{ currentPhoto=data; const im=$("catch-photo"); im.src=data; im.classList.remove("hidden"); $("photo-placeholder").classList.add("hidden"); $("btn-identify").classList.remove("hidden"); $("id-results").innerHTML=""; });
   applyPhotoMeta(f);
 }
 $("photo-area").addEventListener("click",()=>$("photo-input").click());
@@ -396,7 +432,7 @@ $("btn-gps").addEventListener("click",()=>{
   navigator.geolocation.getCurrentPosition(p=>{
     $("catch-lat").value=p.coords.latitude.toFixed(6);
     $("catch-lng").value=p.coords.longitude.toFixed(6);
-    $("gps-status").textContent="📍 "+p.coords.latitude.toFixed(5)+", "+p.coords.longitude.toFixed(5)+" (±"+Math.round(p.coords.accuracy)+" m)";
+    $("gps-status").textContent="GPS "+p.coords.latitude.toFixed(5)+", "+p.coords.longitude.toFixed(5)+" (±"+Math.round(p.coords.accuracy)+" m)";
   },err=>{ $("gps-status").textContent="GPS failed ("+err.message+") — type coordinates manually or save without."; },
   {enableHighAccuracy:true,timeout:15000});
 });
@@ -455,7 +491,7 @@ function conditionsLine(c){
   if(c.waveHeightM!=null) bits.push("Swell "+Number(c.waveHeightM).toFixed(1)+" m");
   if(c.seaTempC!=null) bits.push("Sea "+Number(c.seaTempC).toFixed(1)+"°C");
   if(c.windSpeedKmh!=null) bits.push("Wind "+Math.round(c.windSpeedKmh)+" km/h "+compass(c.windDirectionDeg));
-  if(c.moon) bits.push("🌙 "+c.moon.name+" "+c.moon.illumination+"%");
+  if(c.moon) bits.push("Moon "+c.moon.name+" "+c.moon.illumination+"%");
   return bits.join(" · ");
 }
 function formLatLngWhen(){
@@ -468,7 +504,7 @@ $("btn-conditions").addEventListener("click",async()=>{
   if(isNaN(lat)||isNaN(lng)){ box.innerHTML='<div class="notice warn">Add a location first (GPS or coordinates) so conditions can be fetched.</div>'; return; }
   box.innerHTML='<div class="notice info">Fetching conditions…</div>';
   try{ previewConditions=await fetchConditions(lat,lng,when);
-    box.innerHTML='<div class="notice good">🌊 '+esc(conditionsLine(previewConditions))+"</div>";
+    box.innerHTML='<div class="notice good">Conditions: '+esc(conditionsLine(previewConditions))+"</div>";
   }catch(e){ previewConditions=null;
     box.innerHTML='<div class="notice warn">Couldn\'t fetch conditions ('+esc(e.message)+'). You can still save — stamp it later.</div>'; }
 });
@@ -493,17 +529,17 @@ $("btn-save").addEventListener("click",async()=>{
   };
   catches.unshift(entry);
   if(!saveCatches()){ catches.shift(); return; }
-  toast("🐟 Catch saved");
+  toast("Catch saved");
   /* reset form */
   currentPhoto=null; previewConditions=null;
-  $("catch-photo").classList.add("hidden"); $("photo-placeholder").classList.remove("hidden");
+  $("catch-photo").classList.add("hidden"); $("photo-placeholder").classList.remove("hidden"); $("btn-identify").classList.add("hidden"); $("id-results").innerHTML="";
   ["species-search","catch-weight","catch-length","catch-notes","spot-name"].forEach(id=>$(id).value="");
   spValue.value=""; $("minsize-note").innerHTML=""; $("conditions-preview").innerHTML="";
   setNow();
   /* background stamp attempt */
   if(entry.conditionsPending){
     try{ entry.conditions=await fetchConditions(entry.lat,entry.lng,new Date(entry.datetime));
-      entry.conditionsPending=false; saveCatches(); toast("🌊 Conditions stamped");
+      entry.conditionsPending=false; saveCatches(); toast("Conditions stamped");
     }catch(e){ /* stays pending, retry from Catches tab */ }
   }
 });
@@ -516,24 +552,24 @@ function setNow(){
 function catchMeta(c){
   const bits=[fmtDate(c.datetime)];
   if(c.weight)bits.push(c.weight+" kg"); if(c.length)bits.push(c.length+" cm");
-  if(c.spotName)bits.push("📍 "+c.spotName);
+  if(c.spotName)bits.push(c.spotName);
   return bits.join(" · ");
 }
 function renderCatches(){
   const box=$("catch-list");
-  if(!catches.length){ box.innerHTML='<div class="empty"><span class="big">🎣</span>No catches yet.<br>Log your first one from the Log tab.</div>'; return; }
+  if(!catches.length){ box.innerHTML='<div class="empty"><span class="big">Empty tray</span>No catches yet.<br>Log your first one from the Log tab.</div>'; return; }
   box.innerHTML=catches.map(c=>
     '<div class="catch">'+
-    (c.photo?'<img src="'+c.photo+'" alt="">':'<div class="noimg">🐟</div>')+
+    (c.photo?'<img src="'+c.photo+'" alt="">':'<div class="noimg"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 32c10-13 24-19 38-16l14-9-4 17 4 16-14-8C28 51 14 45 4 32Z"/><circle cx="20" cy="28" r="3" fill="currentColor"/><path d="M34 20c5 7 5 17 0 24"/></svg></div>')+
     '<div style="flex:1;min-width:0"><h3>'+esc(c.species)+
       '<span class="badge '+(c.kept?"":"rel")+'">'+(c.kept?"Kept":"Released")+"</span>"+
       (c.conditionsPending?'<span class="badge pend">conditions pending</span>':"")+"</h3>"+
     '<div class="meta">'+esc(catchMeta(c))+"</div>"+
-    (c.conditions?'<div class="meta">🌊 '+esc(conditionsLine(c.conditions))+"</div>":"")+
+    (c.conditions?'<div class="meta">Conditions: '+esc(conditionsLine(c.conditions))+"</div>":"")+
     (c.notes?'<div class="meta">'+esc(c.notes)+"</div>":"")+
     '<div class="actions">'+
-      '<button class="btn-secondary btn-small" data-share="'+c.id+'">📤 Share card</button>'+
-      (c.conditionsPending?'<button class="btn-secondary btn-small" data-stamp="'+c.id+'">🌊 Stamp conditions</button>':"")+
+      '<button class="btn-secondary btn-small" data-share="'+c.id+'">Share card</button>'+
+      (c.conditionsPending?'<button class="btn-secondary btn-small" data-stamp="'+c.id+'">Stamp conditions</button>':"")+
       '<button class="btn-danger btn-small" data-del="'+c.id+'">Delete</button>'+
     "</div></div></div>").join("");
   box.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{
@@ -549,7 +585,7 @@ function renderCatches(){
     const c=catches.find(x=>x.id===b.dataset.stamp); if(!c)return;
     b.textContent="Fetching…";
     try{ c.conditions=await fetchConditions(c.lat,c.lng,new Date(c.datetime)); c.conditionsPending=false;
-      saveCatches(); renderCatches(); toast("🌊 Conditions stamped");
+      saveCatches(); renderCatches(); toast("Conditions stamped");
     }catch(e){ toast("Still no conditions — check signal and retry"); renderCatches(); }
   }));
 }
@@ -558,25 +594,25 @@ function renderCatches(){
 async function shareCard(c){
   const W=1080,H=1350,canvas=document.createElement("canvas"); canvas.width=W; canvas.height=H;
   const x=canvas.getContext("2d");
-  const grad=x.createLinearGradient(0,0,0,H); grad.addColorStop(0,"#0d4062"); grad.addColorStop(1,"#041c2c");
+  const grad=x.createLinearGradient(0,0,0,H); grad.addColorStop(0,"#565f31"); grad.addColorStop(1,"#242812");
   x.fillStyle=grad; x.fillRect(0,0,W,H);
   if(c.photo){
     await new Promise(res=>{ const img=new Image(); img.onload=()=>{
       const s=Math.max(W/img.width,820/img.height), w=img.width*s, h=img.height*s;
       x.drawImage(img,(W-w)/2,0,w,h); res(); }; img.onerror=res; img.src=c.photo; });
-    const fade=x.createLinearGradient(0,560,0,860); fade.addColorStop(0,"rgba(4,28,44,0)"); fade.addColorStop(1,"rgba(4,28,44,1)");
+    const fade=x.createLinearGradient(0,560,0,860); fade.addColorStop(0,"rgba(36,40,18,0)"); fade.addColorStop(1,"rgba(36,40,18,1)");
     x.fillStyle=fade; x.fillRect(0,560,W,300);
-  } else { x.font="300px system-ui"; x.textAlign="center"; x.fillText("🐟",W/2,480); }
-  x.textAlign="left"; x.fillStyle="#ffb703"; x.font="800 44px system-ui";
-  x.fillText("🎣 FISHR",56,880);
-  x.fillStyle="#eaf6ff"; x.font="800 84px system-ui";
+  } else { x.font="300px system-ui"; x.textAlign="center"; x.fillText("FISHR",W/2,480); }
+  x.textAlign="left"; x.fillStyle="#f48c06"; x.font="800 44px system-ui";
+  x.fillText("FISHR",56,880);
+  x.fillStyle="#f2e8c9"; x.font="800 84px system-ui";
   wrapText(x,c.species,56,975,W-112,92,2);
-  x.font="600 52px system-ui"; x.fillStyle="#2ec4b6";
+  x.font="600 52px system-ui"; x.fillStyle="#ffb25e";
   const size=[c.weight?c.weight+" kg":null,c.length?c.length+" cm":null,c.kept?"Kept":"Released"].filter(Boolean).join("  ·  ");
   x.fillText(size,56,1145);
-  x.font="400 40px system-ui"; x.fillStyle="#9fc3d9";
-  x.fillText(fmtDate(c.datetime)+(c.spotName?"  ·  📍 "+c.spotName:""),56,1215);
-  if(c.conditions){ x.font="400 36px system-ui"; wrapText(x,"🌊 "+conditionsLine(c.conditions),56,1280,W-112,44,2); }
+  x.font="400 40px system-ui"; x.fillStyle="#d8cf9f";
+  x.fillText(fmtDate(c.datetime)+(c.spotName?"  ·  "+c.spotName:""),56,1215);
+  if(c.conditions){ x.font="400 36px system-ui"; wrapText(x,conditionsLine(c.conditions),56,1280,W-112,44,2); }
   canvas.toBlob(async blob=>{
     if(!blob){ toast("Couldn't make the share card"); return; }
     const file=new File([blob],"fishr-"+c.species.replace(/\s+/g,"-").toLowerCase()+".png",{type:"image/png"});
@@ -599,7 +635,7 @@ function wrapText(x,text,px,py,maxW,lh,maxLines){
 /* ---------- stats ---------- */
 function renderStats(){
   const box=$("stats-body");
-  if(!catches.length){ box.innerHTML='<div class="empty"><span class="big">📊</span>No stats yet — log a catch first.</div>'; return; }
+  if(!catches.length){ box.innerHTML='<div class="empty"><span class="big">No stats</span>No stats yet — log a catch first.</div>'; return; }
   const speciesSet=new Set(catches.map(c=>c.species));
   const totalKg=catches.reduce((s,c)=>s+(c.weight||0),0);
   const released=catches.filter(c=>!c.kept).length;
@@ -625,9 +661,9 @@ function renderStats(){
     '<div class="stat"><div class="num">'+speciesSet.size+'</div><div class="lbl">Species</div></div>'+
     '<div class="stat"><div class="num">'+totalKg.toFixed(1)+' kg</div><div class="lbl">Total weight logged</div></div>'+
     '<div class="stat"><div class="num">'+released+'</div><div class="lbl">Released</div></div></div>'+
-    '<div class="card"><h2>🏆 Personal bests</h2><table><tr><th>Species</th><th>Weight</th><th>Length</th><th>Date</th></tr>'+pbRows+"</table></div>"+
-    '<div class="card"><h2>📅 Catches by month</h2><p class="small">Best month: <strong>'+bestMonth+"</strong></p>"+bars+"</div>"+
-    '<div class="card"><h2>🌊 Catches by tide</h2><table>'+
+    '<div class="card"><h2>Personal bests</h2><table><tr><th>Species</th><th>Weight</th><th>Length</th><th>Date</th></tr>'+pbRows+"</table></div>"+
+    '<div class="card"><h2>Catches by month</h2><p class="small">Best month: <strong>'+bestMonth+"</strong></p>"+bars+"</div>"+
+    '<div class="card"><h2>Catches by tide</h2><table>'+
     "<tr><td>Rising tide</td><td>"+tide.rising+"</td></tr>"+
     "<tr><td>Falling tide</td><td>"+tide.falling+"</td></tr>"+
     "<tr><td>Slack</td><td>"+tide.slack+"</td></tr>"+
@@ -654,33 +690,33 @@ function renderSpots(){
   x.clearRect(0,0,canvas.width,canvas.height);
   const geo=groups.filter(g=>g.lat!=null&&g.lng!=null);
   if(!geo.length){
-    x.fillStyle="#9fc3d9"; x.font="26px system-ui"; x.textAlign="center";
+    x.fillStyle="#d8cf9f"; x.font="26px system-ui"; x.textAlign="center";
     x.fillText("No located catches yet",canvas.width/2,canvas.height/2);
   } else {
     const lats=geo.map(g=>g.lat),lngs=geo.map(g=>g.lng);
     let minLat=Math.min(...lats),maxLat=Math.max(...lats),minLng=Math.min(...lngs),maxLng=Math.max(...lngs);
     if(maxLat-minLat<0.01){minLat-=0.005;maxLat+=0.005;} if(maxLng-minLng<0.01){minLng-=0.005;maxLng+=0.005;}
     const pad=56;
-    x.strokeStyle="#14507a"; x.lineWidth=1;
+    x.strokeStyle="#a99f6d"; x.lineWidth=1;
     for(let i=1;i<4;i++){ x.beginPath();x.moveTo(pad+(canvas.width-2*pad)*i/4,pad);x.lineTo(pad+(canvas.width-2*pad)*i/4,canvas.height-pad);x.stroke();
       x.beginPath();x.moveTo(pad,pad+(canvas.height-2*pad)*i/4);x.lineTo(canvas.width-pad,pad+(canvas.height-2*pad)*i/4);x.stroke(); }
-    x.fillStyle="#9fc3d9"; x.font="700 24px system-ui"; x.textAlign="center"; x.fillText("N ↑",canvas.width-40,36);
+    x.fillStyle="#d8cf9f"; x.font="700 24px system-ui"; x.textAlign="center"; x.fillText("N ↑",canvas.width-40,36);
     geo.forEach(g=>{
       const px=pad+(g.lng-minLng)/(maxLng-minLng)*(canvas.width-2*pad);
       const py=canvas.height-pad-(g.lat-minLat)/(maxLat-minLat)*(canvas.height-2*pad);
       const r=12+Math.min(22,g.list.length*3);
-      x.beginPath(); x.arc(px,py,r,0,Math.PI*2); x.fillStyle="rgba(255,183,3,.85)"; x.fill();
-      x.strokeStyle="#06283d"; x.lineWidth=3; x.stroke();
-      x.fillStyle="#231600"; x.font="800 22px system-ui"; x.fillText(String(g.list.length),px,py+8);
-      x.fillStyle="#eaf6ff"; x.font="600 20px system-ui";
+      x.beginPath(); x.arc(px,py,r,0,Math.PI*2); x.fillStyle="rgba(232,93,4,.9)"; x.fill();
+      x.strokeStyle="#171a0d"; x.lineWidth=3; x.stroke();
+      x.fillStyle="#fff8e6"; x.font="800 22px system-ui"; x.fillText(String(g.list.length),px,py+8);
+      x.fillStyle="#f2e8c9"; x.font="600 20px system-ui";
       x.fillText(g.name||g.lat.toFixed(3)+","+g.lng.toFixed(3),px,py+r+26);
     });
   }
-  if(!groups.length){ list.innerHTML='<div class="empty"><span class="big">🗺️</span>No spots yet. Log a catch with GPS or a spot name and it will appear here.</div>'; return; }
+  if(!groups.length){ list.innerHTML='<div class="empty"><span class="big">No marks</span>No spots yet. Log a catch with GPS or a spot name and it will appear here.</div>'; return; }
   list.innerHTML=groups.map(g=>{
     const best=g.list.slice().sort((a,b)=>((b.weight||0)*1000+(b.length||0))-((a.weight||0)*1000+(a.length||0)))[0];
     const label=g.name||(g.lat!=null?g.lat.toFixed(4)+", "+g.lng.toFixed(4):"Unnamed spot");
-    return '<div class="card"><h2>📍 '+esc(label)+'</h2>'+
+    return '<div class="card"><h2>'+esc(label)+'</h2>'+
       '<p class="small">'+g.list.length+" catch"+(g.list.length===1?"":"es")+
       (best?' · Best: '+esc(best.species)+(best.weight?" "+best.weight+" kg":"")+(best.length?" "+best.length+" cm":""):"")+"</p>"+
       '<div class="row"><input type="text" placeholder="Name this spot" value="'+esc(spotNames[g.key]||"")+'" data-spotname="'+esc(g.key)+'">'+
@@ -706,9 +742,9 @@ function renderLicence(){
   let warn="";
   if(licence.expiry){
     const days=Math.ceil((new Date(licence.expiry+"T23:59:59")-new Date())/86400000);
-    if(days<0)warn='<div class="notice bad">⛔ Licence expired '+Math.abs(days)+" day"+(Math.abs(days)===1?"":"s")+" ago ("+esc(licence.expiry)+"). Renew before fishing.</div>";
-    else if(days<=30)warn='<div class="notice warn">⏰ Licence expires in '+days+" day"+(days===1?"":"s")+" ("+esc(licence.expiry)+"). Time to renew.</div>";
-    else warn='<div class="notice good">✅ Licence valid — '+days+" days left (expires "+esc(licence.expiry)+").</div>";
+    if(days<0)warn='<div class="notice bad">Licence expired '+Math.abs(days)+" day"+(Math.abs(days)===1?"":"s")+" ago ("+esc(licence.expiry)+"). Renew before fishing.</div>";
+    else if(days<=30)warn='<div class="notice warn">Licence expires in '+days+" day"+(days===1?"":"s")+" ("+esc(licence.expiry)+"). Time to renew.</div>";
+    else warn='<div class="notice good">Licence valid — '+days+" days left (expires "+esc(licence.expiry)+").</div>";
   }
   box.innerHTML=warn+'<div class="lic-card">'+
     (licence.photo?'<img src="'+licence.photo+'" alt="">':"")+
@@ -721,8 +757,8 @@ function renderLicence(){
 $("btn-save-licence").addEventListener("click",()=>{
   licence={name:$("lic-name").value.trim(),number:$("lic-number").value.trim(),
            type:$("lic-type").value,expiry:$("lic-expiry").value,photo:licencePhoto||null};
-  try{ localStorage.setItem("fishr_license",JSON.stringify(licence)); toast("🪪 Licence saved"); }
-  catch(e){ toast("⚠️ Storage full — export a backup first"); }
+  try{ localStorage.setItem("fishr_license",JSON.stringify(licence)); toast("Licence saved"); }
+  catch(e){ toast("Storage full — export a backup first"); }
   renderLicence();
 });
 
@@ -754,7 +790,7 @@ $("import-input").addEventListener("change",e=>{
     try{ localStorage.setItem("fishr_license",JSON.stringify(licence));
          localStorage.setItem("fishr_spot_names",JSON.stringify(spotNames)); }catch(err){}
     licencePhoto=licence.photo||null;
-    renderLicence(); updateStorageInfo(); toast("✅ Import done — "+catches.length+" catches in app");
+    renderLicence(); updateStorageInfo(); toast("Import done — "+catches.length+" catches in app");
   };
   reader.readAsText(f); e.target.value="";
 });
@@ -770,6 +806,106 @@ async function updateStorageInfo(){
   }catch(e){}
   $("storage-info").textContent=txt;
 }
+
+
+/* ---------- fish ID via Gemini (user's own free key) ---------- */
+const GEMINI_MODEL="gemini-2.5-flash";
+function geminiKey(){ return (localStorage.getItem("fishr_gemini_key")||"").trim(); }
+function refreshKeyUI(){
+  const has=!!geminiKey();
+  $("key-status").textContent=has?"Key saved on this device. Photo ID is ready.":"No key saved yet.";
+  $("btn-remove-key").classList.toggle("hidden",!has);
+  if(has)$("gemini-key").value="";
+}
+$("btn-save-key").addEventListener("click",()=>{
+  const k=$("gemini-key").value.trim();
+  if(!k){ toast("Paste your Gemini key first"); return; }
+  localStorage.setItem("fishr_gemini_key",k); refreshKeyUI(); toast("Gemini key saved on this device");
+});
+$("btn-remove-key").addEventListener("click",()=>{
+  localStorage.removeItem("fishr_gemini_key"); $("gemini-key").value=""; refreshKeyUI(); toast("Gemini key removed");
+});
+function buildGeminiRequest(photoDataUrl){
+  const base64=String(photoDataUrl).split(",")[1]||"";
+  const prompt="You are identifying a fish caught by a recreational angler in the Canary Islands, Atlantic Ocean. "+
+    "Choose only from this species list: "+SPECIES.join(", ")+". "+
+    "Return JSON only, no markdown, in exactly this shape: "+
+    '{"candidates":[{"species":"name from list","confidence":0,"feature":"one short distinguishing feature visible in the photo"}]} '+
+    "Give the top 3 most likely species, confidence 0-100 each. If no fish is visible or none match, return an empty candidates array.";
+  return {
+    url:"https://generativelanguage.googleapis.com/v1beta/models/"+GEMINI_MODEL+":generateContent",
+    body:{contents:[{parts:[
+      {inline_data:{mime_type:"image/jpeg",data:base64}},
+      {text:prompt}
+    ]}],generationConfig:{responseMimeType:"application/json",temperature:0.2}}
+  };
+}
+function parseGeminiCandidates(payload){
+  const parts=payload&&payload.candidates&&payload.candidates[0]&&payload.candidates[0].content&&payload.candidates[0].content.parts;
+  const text=Array.isArray(parts)?parts.map(p=>p.text||"").join(""):"";
+  if(!text) throw new Error("empty reply from Gemini");
+  let data;
+  try{ data=JSON.parse(text); }
+  catch(e){
+    const m=text.match(/\{[\s\S]*\}/);
+    if(!m) throw new Error("couldn't read Gemini's reply");
+    data=JSON.parse(m[0]);
+  }
+  const list=Array.isArray(data)?data:(data.candidates||[]);
+  return list.filter(c=>c&&SPECIES.includes(c.species)).slice(0,3).map(c=>({
+    species:c.species,
+    confidence:Math.max(0,Math.min(100,Math.round(Number(c.confidence)||0))),
+    feature:String(c.feature||"").slice(0,160)
+  }));
+}
+function goToKeySettings(){
+  document.querySelector('[data-tab="licence"]').click();
+  setTimeout(()=>{ $("settings-card").scrollIntoView({behavior:"smooth",block:"start"}); $("gemini-key").focus(); },80);
+}
+$("btn-identify").addEventListener("click",async()=>{
+  const box=$("id-results");
+  if(!currentPhoto){ toast("Add a photo first"); return; }
+  if(!geminiKey()){
+    box.innerHTML='<div class="notice warn">Fish ID needs your free Gemini key. Add it in Fish ID settings (Licence tab) — it stays on this device.</div>';
+    toast("Add your free Gemini key first"); goToKeySettings(); return;
+  }
+  const btn=$("btn-identify"); btn.disabled=true; btn.textContent="Identifying…";
+  box.innerHTML='<div class="notice info">Asking Gemini what this fish is…</div>';
+  try{
+    const req=buildGeminiRequest(currentPhoto);
+    const res=await fetch(req.url,{method:"POST",
+      headers:{"Content-Type":"application/json","x-goog-api-key":geminiKey()},
+      body:JSON.stringify(req.body)});
+    if(!res.ok){
+      let detail=""; try{ const e=await res.json(); detail=(e.error&&e.error.message)||""; }catch(_){}
+      if(res.status===400||res.status===401||res.status===403)
+        throw new Error("Gemini rejected the key ("+res.status+"). Check the key in Fish ID settings. "+detail);
+      if(res.status===429)
+        throw new Error("Gemini free quota hit for now (429). Wait a bit and try again.");
+      throw new Error("Gemini error "+res.status+". "+detail);
+    }
+    const candidates=parseGeminiCandidates(await res.json());
+    if(!candidates.length){
+      box.innerHTML='<div class="notice warn">Gemini couldn\'t match this photo to the Canary species list. Pick the species manually below.</div>';
+      return;
+    }
+    box.innerHTML='<p class="small"><strong>Gemini suggestions</strong> — tap the right one. Suggestion only: check before keeping or eating.</p>'+
+      candidates.map(c=>'<button type="button" class="id-plate" data-idsp="'+esc(c.species)+'"><span class="conf">'+c.confidence+'%</span><span class="sp">'+esc(c.species)+'</span>'+(c.feature?'<span class="why">'+esc(c.feature)+"</span>":"")+"</button>").join("")+
+      '<button type="button" class="btn-secondary" id="btn-id-none" style="width:100%">None of these — pick manually</button>';
+    box.querySelectorAll("[data-idsp]").forEach(b=>b.addEventListener("click",()=>{
+      spValue.value=b.dataset.idsp; spSearch.value=b.dataset.idsp;
+      spResults.classList.add("hidden"); checkMinSize();
+      box.innerHTML='<div class="notice good">Species set to '+esc(b.dataset.idsp)+'. Double-check it looks right before saving.</div>';
+      toast("Species: "+b.dataset.idsp);
+    }));
+    $("btn-id-none").addEventListener("click",()=>{ box.innerHTML=""; spSearch.focus(); showSpecies(""); });
+  }catch(e){
+    const offline=!navigator.onLine||e instanceof TypeError;
+    box.innerHTML='<div class="notice bad">'+esc(offline?"No connection — fish ID needs signal. Your photo and catch can still be saved, and you can pick the species manually.":e.message)+"</div>";
+    toast("Fish ID failed — pick manually");
+  }finally{ btn.disabled=false; btn.textContent="Identify this fish"; }
+});
+refreshKeyUI();
 
 /* ---------- init ---------- */
 setNow();
