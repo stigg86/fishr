@@ -1,6 +1,6 @@
 /* FISHR service worker — cache-first app shell, relative paths for
    GitHub Pages subpath hosting (e.g. /fishr/). Bump VERSION on release. */
-const VERSION = "fishr-v5";
+const VERSION = "fishr-v6";
 const SHELL = [
   "./",
   "./index.html",
